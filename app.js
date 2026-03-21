@@ -8,11 +8,24 @@ const toast = {
     show(message) {
         this.state.message = message;
         this.state.visible = true;
+
+        // Immediately update the DOM
+        const toastEl = document.getElementById('toast');
+        if (toastEl && window.toastVue) {
+            window.toastVue.toastMessage = message;
+            toastEl.classList.remove('opacity-0', 'pointer-events-none');
+            toastEl.classList.add('opacity-100');
+        }
+
         if (this.state.timeout) {
             clearTimeout(this.state.timeout);
         }
         this.state.timeout = setTimeout(() => {
             this.state.visible = false;
+            if (toastEl) {
+                toastEl.classList.add('opacity-0', 'pointer-events-none');
+                toastEl.classList.remove('opacity-100');
+            }
         }, 3000);
     }
 };

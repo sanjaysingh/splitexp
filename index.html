@@ -44,24 +44,12 @@
     <script>
         // Sync toast state to DOM
         const toastEl = document.getElementById('toast');
-        const toastVue = new Vue({
+        window.toastVue = new Vue({
             el: '#toast',
             data: {
                 toastMessage: ''
             }
         });
-
-        // Watch toast state and update DOM
-        setInterval(() => {
-            toastVue.toastMessage = toast.state.message;
-            if (toast.state.visible) {
-                toastEl.classList.remove('opacity-0', 'pointer-events-none');
-                toastEl.classList.add('opacity-100');
-            } else {
-                toastEl.classList.add('opacity-0', 'pointer-events-none');
-                toastEl.classList.remove('opacity-100');
-            }
-        }, 50);
     </script>
 </body>
 </html>
