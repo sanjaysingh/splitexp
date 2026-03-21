@@ -1,3 +1,22 @@
+// Toast notification system
+const toast = {
+    state: {
+        message: '',
+        visible: false,
+        timeout: null
+    },
+    show(message) {
+        this.state.message = message;
+        this.state.visible = true;
+        if (this.state.timeout) {
+            clearTimeout(this.state.timeout);
+        }
+        this.state.timeout = setTimeout(() => {
+            this.state.visible = false;
+        }, 3000);
+    }
+};
+
 const store = {
     state: {
         people: [],
@@ -97,7 +116,7 @@ Vue.component('people', {
     methods: {
         addPerson() {
             if (!this.newPerson.trim()) {
-                alert('Please enter a name.');
+                toast.show('Please enter a name.');
                 return;
             }
             this.store.addPerson(this.newPerson.trim());
@@ -170,7 +189,7 @@ Vue.component('expenses', {
     methods: {
         addExpense() {
             if (!this.payer || this.amount <= 0 || !this.description || this.sharers.length === 0) {
-                alert('Please ensure all fields are correctly filled, and at least one person is selected to share the expense.');
+                toast.show('Please ensure all fields are correctly filled, and at least one person is selected to share the expense.');
                 return;
             }
             const newExpense = {
