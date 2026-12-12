@@ -39,15 +39,23 @@
             <p class="lede">
                 Name the group, then share the short link. Each split lasts up to 30 days and can store up to 2KB of data.
             </p>
-            <div class="row create-row">
-                <input v-model="newSplitName" class="input" required
-                       placeholder="Split name"
-                       maxlength="80"
-                       autocomplete="off"
-                       @keyup.enter="createSplit">
-                <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create expense split" title="Create expense split">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-                </button>
+            <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
+            <div class="field-block create-row">
+                <div class="row">
+                    <input v-model="newSplitName" class="input" required
+                           :class="{ 'is-invalid': createError }"
+                           placeholder="Split name"
+                           maxlength="80"
+                           autocomplete="off"
+                           aria-describedby="split-name-error"
+                           :aria-invalid="createError ? 'true' : 'false'"
+                           @input="createError = ''"
+                           @keyup.enter="createSplit">
+                    <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create expense split" title="Create expense split">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    </button>
+                </div>
+                <p v-if="createError" id="split-name-error" class="field-error" role="alert">{{ createError }}</p>
             </div>
         </div>
 
@@ -57,8 +65,10 @@
                     <h2>{{ store.state.name }}</h2>
                     <p class="lede">Share this page URL to collaborate on the same split.</p>
                     <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
+                    <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
+                    <p v-if="copyError" class="form-error" role="alert">{{ copyError }}</p>
                 </div>
-                <button @click="copyShareLink" class="btn btn-icon btn-ghost" :class="{ 'is-copied': copied }"
+                <button @click="copyShareLink(); copyError = ''" class="btn btn-icon btn-ghost" :class="{ 'is-copied': copied }"
                         :aria-label="copied ? 'Share link copied' : 'Copy share link'"
                         :title="copied ? 'Copied' : 'Copy share link'">
                     <svg v-if="copied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
@@ -94,21 +104,9 @@
         </div>
     </div>
 
-    <div id="toast" class="toast">
-        {{ toastMessage }}
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
     <script src="/app.js"></script>
     <script>
-        const toastEl = document.getElementById('toast');
-        window.toastVue = new Vue({
-            el: '#toast',
-            data: {
-                toastMessage: ''
-            }
-        });
-
         window.themeControls = new Vue({
             el: '#theme-controls',
             data: {

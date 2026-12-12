@@ -153,6 +153,39 @@ h3 {
   border-color: var(--accent);
 }
 
+.input.is-invalid,
+.select.is-invalid,
+.chips.is-invalid {
+  border-color: var(--danger);
+}
+
+.input.is-invalid:focus,
+.select.is-invalid:focus {
+  outline-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  border-color: var(--danger);
+}
+
+.field-block .input,
+.field-block .select {
+  margin-top: 0;
+}
+
+.field-block + .field-block,
+.expense-grid + .field-block {
+  margin-top: 12px;
+}
+
+.field-error,
+.form-error {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+
+.form-error {
+  margin-top: 10px;
+}
+
 .icon {
   width: 18px;
   height: 18px;
@@ -362,26 +395,6 @@ h3 {
   display: none;
 }
 
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 50;
-  max-width: calc(100% - 24px);
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--text);
-  color: var(--bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.toast.is-visible {
-  opacity: 1;
-}
-
 @media (max-width: 720px) {
   .app-shell {
     width: min(100% - 20px, 760px);
@@ -433,10 +446,6 @@ h3 {
   .mobile-tabs button.is-active {
     background: var(--accent-soft);
     color: var(--tab-active);
-  }
-
-  .toast {
-    bottom: calc(78px + env(safe-area-inset-bottom));
   }
 }
 
