@@ -77,7 +77,7 @@ const store = {
     addPerson(name) {
         const people = this.state.people.concat(name);
         if (this.wouldExceedLimit(people, this.state.expenses)) {
-            return 'This split is at the 2KB data limit.';
+            return 'This event is at the 2KB data limit.';
         }
         this.state.people.push(name);
         this.saveState();
@@ -92,7 +92,7 @@ const store = {
     addExpense(expense) {
         const expenses = this.state.expenses.concat(expense);
         if (this.wouldExceedLimit(this.state.people, expenses)) {
-            return 'This split is at the 2KB data limit.';
+            return 'This event is at the 2KB data limit.';
         }
         this.state.expenses.push(expense);
         this.saveState();
@@ -136,12 +136,12 @@ const store = {
                 })
             });
             if (response.status === 413) {
-                this.state.notice = 'This split is at the 2KB data limit.';
+                this.state.notice = 'This event is at the 2KB data limit.';
                 return;
             }
             if (response.status === 410) {
                 this.resetToCreate();
-                this.state.notice = 'This split has expired.';
+                this.state.notice = 'This event has expired.';
                 return;
             }
             if (!response.ok) {
@@ -149,7 +149,7 @@ const store = {
             }
             this.state.notice = '';
         } catch (error) {
-            this.state.notice = 'Could not save this split.';
+            this.state.notice = 'Could not save this event.';
         }
     },
     async createSplit(name) {
@@ -201,13 +201,13 @@ const store = {
             if (response.status === 410) {
                 recentExpenses.forget(id);
                 this.resetToCreate();
-                this.state.notice = 'This expense has expired.';
+                this.state.notice = 'This event has expired.';
                 return;
             }
             if (response.status === 404 || response.status === 400) {
                 recentExpenses.forget(id);
                 this.resetToCreate();
-                this.state.notice = 'That expense could not be found.';
+                this.state.notice = 'That event could not be found.';
                 return;
             }
             if (!response.ok) {
@@ -217,7 +217,7 @@ const store = {
             this.state.notice = '';
         } catch (error) {
             this.resetToCreate();
-            this.state.notice = 'Could not load split data.';
+            this.state.notice = 'Could not load this event.';
         } finally {
             this.state.loading = false;
         }
@@ -256,7 +256,7 @@ Vue.component('people', {
                 </button>
             </li>
         </ul>
-        <p v-else class="empty">No people yet. Add the group, then jump to Expenses.</p>
+        <p v-else class="empty">No people yet. Add everyone in this event, then jump to Expenses.</p>
     </div>
     `,
     data() {
@@ -278,7 +278,7 @@ Vue.component('people', {
                 return;
             }
             if (this.store.state.people.includes(name)) {
-                this.personError = 'That person is already in this split.';
+                this.personError = 'That person is already in this event.';
                 return;
             }
             const error = this.store.addPerson(name);
@@ -494,7 +494,7 @@ Vue.component('settlements', {
     template: `
     <div>
         <h2>Settlements</h2>
-        <p class="lede">The shortest set of payments to settle this split.</p>
+        <p class="lede">The shortest set of payments to settle this event.</p>
         <ul class="list" v-if="payments.length">
             <li v-for="payment in payments" :key="payment.from + payment.to" class="settle-item">
                 <span>{{ payment.from }} pays {{ payment.to }}</span>
@@ -574,7 +574,7 @@ new Vue({
             this.createError = '';
             this.store.state.notice = '';
             if (!name) {
-                this.createError = 'Enter an expense name.';
+                this.createError = 'Enter an event name.';
                 return;
             }
             if (name.length > MAX_NAME_LENGTH) {
@@ -588,7 +588,7 @@ new Vue({
                 this.store.applySplit(split);
                 this.newSplitName = '';
             } catch (error) {
-                this.createError = 'Could not create this split.';
+                this.createError = 'Could not create this event.';
             }
         },
         recentHref(id) {
@@ -612,7 +612,7 @@ new Vue({
                     this.copyTimer = null;
                 }, 2000);
             } catch (error) {
-                this.copyError = 'Copy this page URL to share the split.';
+                this.copyError = 'Copy this page URL to share the event.';
             }
         }
     },
