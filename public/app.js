@@ -300,7 +300,6 @@ Vue.component('expenses', {
     template: `
     <div>
         <h2>Expenses</h2>
-        <p class="lede">Add a new expense above, then review the list below.</p>
         <div v-if="!store.state.people.length" class="empty">
             Add people first, then come back here.
             <button class="btn btn-icon btn-ghost" @click="goToPeople" aria-label="Go to People" title="Go to People">
