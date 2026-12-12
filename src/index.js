@@ -4,10 +4,10 @@ const UUID_RE =
 const ID_ALPHABET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const ID_LENGTH = 8;
-const MAX_PEOPLE = 200;
-const MAX_EXPENSES = 2000;
-const MAX_NAME_LENGTH = 80;
-const MAX_DESCRIPTION_LENGTH = 200;
+const MAX_PEOPLE = 15;
+const MAX_EXPENSES = 30;
+const MAX_NAME_LENGTH = 50;
+const MAX_DESCRIPTION_LENGTH = 50;
 const MAX_DATA_BYTES = 2048;
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
