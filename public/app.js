@@ -1,34 +1,6 @@
-// Toast notification system
-const toast = {
-    state: {
-        message: '',
-        visible: false,
-        timeout: null
-    },
-    show(message) {
-        this.state.message = message;
-        this.state.visible = true;
-
-        // Immediately update the DOM
-        const toastEl = document.getElementById('toast');
-        if (toastEl && window.toastVue) {
-            window.toastVue.toastMessage = message;
-            toastEl.classList.add('is-visible');
-        }
-
-        if (this.state.timeout) {
-            clearTimeout(this.state.timeout);
-        }
-        this.state.timeout = setTimeout(() => {
-            this.state.visible = false;
-            if (toastEl) {
-                toastEl.classList.remove('is-visible');
-            }
-        }, 3000);
-    }
-};
-
 const MAX_DATA_BYTES = 2048;
+const MAX_NAME_LENGTH = 80;
+const MAX_DESCRIPTION_LENGTH = 200;
 
 const store = {
     state: {
@@ -39,7 +11,8 @@ const store = {
         createdAt: null,
         expiresAt: null,
         currentTab: 'People',
-        loading: true
+        loading: true,
+        notice: ''
     },
     payloadBytes(people, expenses) {
         return new TextEncoder().encode(JSON.stringify({ people, expenses })).length;
@@ -59,12 +32,11 @@ const store = {
     addPerson(name) {
         const people = this.state.people.concat(name);
         if (this.wouldExceedLimit(people, this.state.expenses)) {
-            toast.show('This split is at the 2KB data limit.');
-            return false;
+            return 'This split is at the 2KB data limit.';
         }
         this.state.people.push(name);
         this.saveState();
-        return true;
+        return '';
     },
     removePerson(index) {
         const person = this.state.people[index];
@@ -75,12 +47,11 @@ const store = {
     addExpense(expense) {
         const expenses = this.state.expenses.concat(expense);
         if (this.wouldExceedLimit(this.state.people, expenses)) {
-            toast.show('This split is at the 2KB data limit.');
-            return false;
+            return 'This split is at the 2KB data limit.';
         }
         this.state.expenses.push(expense);
         this.saveState();
-        return true;
+        return '';
     },
     removeExpense(index) {
         this.state.expenses.splice(index, 1);
@@ -120,19 +91,20 @@ const store = {
                 })
             });
             if (response.status === 413) {
-                toast.show('This split is at the 2KB data limit.');
+                this.state.notice = 'This split is at the 2KB data limit.';
                 return;
             }
             if (response.status === 410) {
-                toast.show('This split has expired.');
                 this.resetToCreate();
+                this.state.notice = 'This split has expired.';
                 return;
             }
             if (!response.ok) {
                 throw new Error('Save failed');
             }
+            this.state.notice = '';
         } catch (error) {
-            toast.show('Could not save this split.');
+            this.state.notice = 'Could not save this split.';
         }
     },
     async createSplit(name) {
@@ -167,6 +139,7 @@ const store = {
         this.state.createdAt = null;
         this.state.expiresAt = null;
         this.state.currentTab = 'People';
+        this.state.notice = '';
         this.clearSplitFromUrl();
     },
     async loadState() {
@@ -180,22 +153,23 @@ const store = {
             }
             const response = await fetch(`/api/splits/${encodeURIComponent(id)}`);
             if (response.status === 410) {
-                toast.show('This split has expired.');
                 this.resetToCreate();
+                this.state.notice = 'This split has expired.';
                 return;
             }
             if (response.status === 404 || response.status === 400) {
-                toast.show('That split could not be found.');
                 this.resetToCreate();
+                this.state.notice = 'That split could not be found.';
                 return;
             }
             if (!response.ok) {
                 throw new Error('Load failed');
             }
             this.applySplit(await response.json());
+            this.state.notice = '';
         } catch (error) {
-            toast.show('Could not load split data.');
             this.resetToCreate();
+            this.state.notice = 'Could not load split data.';
         } finally {
             this.state.loading = false;
         }
@@ -208,15 +182,23 @@ Vue.component('people', {
     <div>
         <h2>People</h2>
         <p class="lede">Add everyone once. Enter works too.</p>
-        <div class="row" style="margin-top: 12px;">
-            <input v-model="newPerson" required
-                   class="input"
-                   placeholder="Enter person's name"
-                   autocomplete="off"
-                   @keyup.enter="addPerson">
-            <button @click="addPerson" class="btn btn-icon btn-primary" aria-label="Add person" title="Add person">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            </button>
+        <div class="field-block" style="margin-top: 12px;">
+            <div class="row">
+                <input v-model="newPerson" required
+                       class="input"
+                       :class="{ 'is-invalid': personError }"
+                       placeholder="Enter person's name"
+                       maxlength="80"
+                       autocomplete="off"
+                       aria-describedby="person-error"
+                       :aria-invalid="personError ? 'true' : 'false'"
+                       @input="personError = ''"
+                       @keyup.enter="addPerson">
+                <button @click="addPerson" class="btn btn-icon btn-primary" aria-label="Add person" title="Add person">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+            </div>
+            <p v-if="personError" id="person-error" class="field-error" role="alert">{{ personError }}</p>
         </div>
         <ul class="list" v-if="store.state.people.length">
             <li v-for="(person, index) in store.state.people" :key="person">
@@ -232,18 +214,32 @@ Vue.component('people', {
     data() {
         return {
             newPerson: '',
+            personError: '',
             store
         };
     },
     methods: {
         addPerson() {
-            if (!this.newPerson.trim()) {
-                toast.show('Please enter a name.');
+            const name = this.newPerson.trim();
+            if (!name) {
+                this.personError = 'Enter a name.';
                 return;
             }
-            if (this.store.addPerson(this.newPerson.trim())) {
-                this.newPerson = ''; // Clear the input after adding the person
+            if (name.length > MAX_NAME_LENGTH) {
+                this.personError = 'Use 80 characters or fewer.';
+                return;
             }
+            if (this.store.state.people.includes(name)) {
+                this.personError = 'That person is already in this split.';
+                return;
+            }
+            const error = this.store.addPerson(name);
+            if (error) {
+                this.personError = error;
+                return;
+            }
+            this.personError = '';
+            this.newPerson = '';
         },
         removePerson(index) {
             this.store.removePerson(index);
@@ -265,16 +261,38 @@ Vue.component('expenses', {
         </div>
         <div v-else>
             <div class="expense-grid">
-                <select v-model="payer" required class="select">
-                    <option disabled value="">Select payer</option>
-                    <option v-for="person in store.state.people" :value="person">{{ person }}</option>
-                </select>
-                <input v-model.number="amount" type="number" inputmode="decimal" placeholder="Amount" required
-                       class="input">
+                <div class="field-block">
+                    <select v-model="payer" required class="select"
+                            :class="{ 'is-invalid': errors.payer }"
+                            aria-describedby="payer-error"
+                            :aria-invalid="errors.payer ? 'true' : 'false'"
+                            @change="errors.payer = ''">
+                        <option disabled value="">Select payer</option>
+                        <option v-for="person in store.state.people" :value="person">{{ person }}</option>
+                    </select>
+                    <p v-if="errors.payer" id="payer-error" class="field-error" role="alert">{{ errors.payer }}</p>
+                </div>
+                <div class="field-block">
+                    <input v-model="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount" required
+                           class="input"
+                           :class="{ 'is-invalid': errors.amount }"
+                           aria-describedby="amount-error"
+                           :aria-invalid="errors.amount ? 'true' : 'false'"
+                           @input="errors.amount = ''">
+                    <p v-if="errors.amount" id="amount-error" class="field-error" role="alert">{{ errors.amount }}</p>
+                </div>
             </div>
-            <input v-model="description" type="text" placeholder="What for?" required
-                   class="input"
-                   @keyup.enter="addExpense">
+            <div class="field-block">
+                <input v-model="description" type="text" placeholder="What for?" required
+                       class="input"
+                       maxlength="200"
+                       :class="{ 'is-invalid': errors.description }"
+                       aria-describedby="description-error"
+                       :aria-invalid="errors.description ? 'true' : 'false'"
+                       @input="errors.description = ''"
+                       @keyup.enter="addExpense">
+                <p v-if="errors.description" id="description-error" class="field-error" role="alert">{{ errors.description }}</p>
+            </div>
             <div class="toolbar">
                 <h3>Split among</h3>
                 <button class="btn btn-icon btn-ghost" @click="toggleSelectAll({ target: { checked: !selectAll } })"
@@ -284,7 +302,7 @@ Vue.component('expenses', {
                     <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.2"></circle><path d="M16 19a4.2 4.2 0 0 1 5 0"></path></svg>
                 </button>
             </div>
-            <div class="chips">
+            <div class="chips" :class="{ 'is-invalid': errors.sharers }">
                 <button v-for="person in store.state.people" :key="person"
                         type="button"
                         class="chip"
@@ -293,12 +311,14 @@ Vue.component('expenses', {
                     {{ person }}
                 </button>
             </div>
+            <p v-if="errors.sharers" id="sharers-error" class="field-error" role="alert">{{ errors.sharers }}</p>
             <div class="toolbar">
                 <span class="muted">Add this expense</span>
                 <button @click="addExpense" class="btn btn-icon btn-primary" aria-label="Add expense" title="Add expense">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
                 </button>
             </div>
+            <p v-if="errors.form" class="field-error" role="alert">{{ errors.form }}</p>
         </div>
         <ul class="list" v-if="store.state.expenses.length">
             <li v-for="(expense, index) in store.state.expenses" :key="expense.id">
@@ -320,6 +340,13 @@ Vue.component('expenses', {
             description: '',
             sharers: [],
             selectAll: true,
+            errors: {
+                payer: '',
+                amount: '',
+                description: '',
+                sharers: '',
+                form: ''
+            },
             store
         };
     },
@@ -329,20 +356,31 @@ Vue.component('expenses', {
     },
     methods: {
         addExpense() {
-            if (!this.payer || this.amount <= 0 || !this.description || this.sharers.length === 0) {
-                toast.show('Please ensure all fields are correctly filled, and at least one person is selected to share the expense.');
+            const amount = Number(this.amount);
+            const description = this.description.trim();
+            this.errors = {
+                payer: this.payer ? '' : 'Choose who paid.',
+                amount: Number.isFinite(amount) && amount > 0 ? '' : 'Enter an amount greater than 0.',
+                description: !description ? 'Describe the expense.' : description.length > MAX_DESCRIPTION_LENGTH ? 'Use 200 characters or fewer.' : '',
+                sharers: this.sharers.length ? '' : 'Select at least one person.',
+                form: ''
+            };
+            if (this.errors.payer || this.errors.amount || this.errors.description || this.errors.sharers) {
                 return;
             }
             const newExpense = {
                 id: this.nextExpenseId(),
                 payer: this.payer,
-                amount: this.amount,
-                description: this.description,
+                amount,
+                description,
                 sharers: this.sharers.slice()
             };
-            if (this.store.addExpense(newExpense)) {
-                this.resetInputs();
+            const error = this.store.addExpense(newExpense);
+            if (error) {
+                this.errors.form = error;
+                return;
             }
+            this.resetInputs();
         },
         removeExpense(index) {
             this.store.removeExpense(index);
@@ -361,12 +399,20 @@ Vue.component('expenses', {
                 this.payer = store.state.people[0];
             }
 
-            this.amount = 0;
+            this.amount = '';
             this.description = '';
+            this.errors = {
+                payer: '',
+                amount: '',
+                description: '',
+                sharers: '',
+                form: ''
+            };
         },
         toggleSelectAll(event) {
             this.selectAll = event.target.checked;
             this.sharers = this.selectAll ? store.state.people.slice() : [];
+            this.errors.sharers = '';
         },
         toggleSharer(person) {
             if (this.sharers.includes(person)) {
@@ -375,6 +421,7 @@ Vue.component('expenses', {
                 this.sharers = this.sharers.concat(person);
             }
             this.selectAll = this.sharers.length === this.store.state.people.length;
+            this.errors.sharers = '';
         },
         goToPeople() {
             this.store.setCurrentTab('People');
@@ -443,6 +490,8 @@ new Vue({
         tabs: ['People', 'Expenses', 'Settlements'],
         store,
         newSplitName: '',
+        createError: '',
+        copyError: '',
         copied: false,
         copyTimer: null
     },
@@ -460,8 +509,14 @@ new Vue({
         },
         async createSplit() {
             const name = this.newSplitName.trim();
+            this.createError = '';
+            this.store.state.notice = '';
             if (!name) {
-                toast.show('Please enter a split name.');
+                this.createError = 'Enter a split name.';
+                return;
+            }
+            if (name.length > MAX_NAME_LENGTH) {
+                this.createError = 'Use 80 characters or fewer.';
                 return;
             }
             try {
@@ -469,7 +524,7 @@ new Vue({
                 this.store.applySplit(split);
                 this.newSplitName = '';
             } catch (error) {
-                toast.show('Could not create this split.');
+                this.createError = 'Could not create this split.';
             }
         },
         async copyShareLink() {
@@ -484,7 +539,7 @@ new Vue({
                     this.copyTimer = null;
                 }, 2000);
             } catch (error) {
-                toast.show('Copy this page URL to share the split.');
+                this.copyError = 'Copy this page URL to share the split.';
             }
         }
     },
