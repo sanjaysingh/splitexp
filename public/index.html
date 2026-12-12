@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f4f1ea">
+    <title>Split Expenses</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script>
+        (function () {
+            var stored = localStorage.getItem('splitexp-theme');
+            var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <h1>Split Expenses</h1>
+            <span>Share a short link. Settle up fast.</span>
+        </div>
+        <div id="theme-controls" class="theme-switch" role="group" aria-label="Theme">
+            <button type="button" data-theme-value="light">Light</button>
+            <button type="button" data-theme-value="dark">Dark</button>
+        </div>
+    </header>
+
+    <div id="app" class="app-shell">
+        <div v-if="store.state.loading" class="card muted">
+            Loading...
+        </div>
+
+        <div v-else-if="!store.state.id" class="card">
+            <h2>Create an expense split</h2>
+            <p class="lede">
+                Name the group, then share the short link. Each split lasts up to 30 days and can store up to 2KB of data.
+            </p>
+            <input v-model="newSplitName" class="input" required
+                   placeholder="Split name"
+                   maxlength="80"
+                   autocomplete="off"
+                   @keyup.enter="createSplit">
+            <button @click="createSplit" class="btn btn-primary btn-block">
+                Create expense split
+            </button>
+        </div>
+
+        <div v-else>
+            <section class="card split-hero">
+                <div>
+                    <h2>{{ store.state.name }}</h2>
+                    <p class="lede">Share this page URL to collaborate on the same split.</p>
+                    <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
+                </div>
+                <button @click="copyShareLink" class="btn btn-ghost">
+                    Copy link
+                </button>
+            </section>
+
+            <nav class="tabs desktop-tabs" aria-label="Split sections">
+                <button v-for="tab in tabs" :key="tab" @click="setCurrentTab(tab)"
+                        :class="{ 'is-active': currentTab === tab }">
+                    {{ tab }}
+                </button>
+            </nav>
+
+            <section class="card">
+                <component :is="currentTabComponent"></component>
+            </section>
+
+            <nav class="mobile-tabs" aria-label="Split sections">
+                <button v-for="tab in tabs" :key="'mobile-' + tab" @click="setCurrentTab(tab)"
+                        :class="{ 'is-active': currentTab === tab }">
+                    {{ tab }}
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        {{ toastMessage }}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="/app.js"></script>
+    <script>
+        const toastEl = document.getElementById('toast');
+        window.toastVue = new Vue({
+            el: '#toast',
+            data: {
+                toastMessage: ''
+            }
+        });
+
+        window.themeControls = new Vue({
+            el: '#theme-controls',
+            data: {
+                theme: document.documentElement.getAttribute('data-theme') || 'light'
+            },
+            methods: {
+                setTheme(theme) {
+                    this.theme = theme;
+                    document.documentElement.setAttribute('data-theme', theme);
+                    localStorage.setItem('splitexp-theme', theme);
+                    const meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) {
+                        meta.setAttribute('content', theme === 'dark' ? '#121417' : '#f4f1ea');
+                    }
+                    this.$el.querySelectorAll('button').forEach((button) => {
+                        button.classList.toggle('is-active', button.getAttribute('data-theme-value') === theme);
+                    });
+                }
+            },
+            mounted() {
+                this.setTheme(this.theme);
+                this.$el.querySelectorAll('button').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        this.setTheme(button.getAttribute('data-theme-value'));
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,28 +1,60 @@
-# Split Expenses 💰
+# Split Expenses
 
-A simple web app to split expenses between friends, roommates, or anyone really. **100% client-side** - no servers, no databases, no sign-ups. All your data is stored right in the URL, so you can bookmark and share your expense splits instantly.
+A simple web app to split expenses between friends, roommates, or anyone really. Splits are stored on Cloudflare, and each group gets a shareable link. There are no accounts: anyone with the link can view and edit that split.
 
 ## What it does
 
 - **Add people** to your group
 - **Track expenses** - who paid, how much, and who should split it
 - **Auto-calculate** who owes what to whom
-- **Saves everything** in the URL so you can bookmark and share
+- **Share a link** so the same split is available from any device
 
 ## How to use it
 
-1. Add everyone to the "People" tab
-2. Record expenses in the "Expenses" tab
-3. Check the "Settlements" tab to see who needs to pay whom
+1. Open the site and click **Create expense split**. Give the split a name.
+2. Add everyone to the "People" tab
+3. Record expenses in the "Expenses" tab
+4. Check the "Settlements" tab to see who needs to pay whom
+5. Copy the page URL to share or bookmark the split
+
+Each split link uses a short id, lasts up to 30 days, and can store up to 2KB of people and expense data. Expired splits are deleted automatically.
 
 ## Live site
 
-🌐 [splitexp.sanjaysingh.net](https://splitexp.sanjaysingh.net)
+[splitexp.sanjaysingh.net](https://splitexp.sanjaysingh.net)
+
+## Local development
+
+```bash
+npm install
+npm run db:migrate:local
+npm run dev
+```
+
+Then open the URL printed by Wrangler.
+
+## Deploy
+
+Pushes to `main` apply D1 migrations and deploy the Worker to Cloudflare.
+
+GitHub Actions needs these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+Manual deploy:
+
+```bash
+npm run db:migrate:remote
+npm run deploy
+```
+
+The Worker serves the static UI and `/api/splits` from the same origin, with split data stored in D1.
 
 ## Tech stuff
 
-Built with Vue.js 2, Tailwind CSS, and some clever URL compression magic. Completely client-side, no backend needed.
+Built with Vue.js 2, Cloudflare Workers, and D1.
 
 ---
 
-*Made for those "who paid for dinner?" moments* 🍕
+*Made for those "who paid for dinner?" moments*
