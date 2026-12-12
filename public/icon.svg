@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Split Expenses">
+  <rect width="64" height="64" rx="16" fill="#121417"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+  <path fill="#2dd4bf" d="M15 13h15.5v38l-3.8-2.6-3.8 2.6-3.8-2.6L15 51V13z"/>
+  <path fill="#5eead4" d="M33.5 13H49v38l-3.8-2.6-3.8 2.6-3.8-2.6-4.1 2.6V13z"/>
+  <path d="M19.5 22h6.5M19.5 28.5h6.5M38 22h6.5M38 28.5h6.5" fill="none" stroke="#121417" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

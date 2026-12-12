@@ -1,6 +1,8 @@
 const MAX_DATA_BYTES = 2048;
-const MAX_NAME_LENGTH = 80;
-const MAX_DESCRIPTION_LENGTH = 200;
+const MAX_PEOPLE = 15;
+const MAX_EXPENSES = 30;
+const MAX_NAME_LENGTH = 50;
+const MAX_DESCRIPTION_LENGTH = 50;
 const RECENT_STORAGE_KEY = 'splitexp-recent';
 
 const recentExpenses = {
@@ -236,7 +238,7 @@ Vue.component('people', {
                        class="input"
                        :class="{ 'is-invalid': personError }"
                        placeholder="Enter person's name"
-                       maxlength="80"
+                       maxlength="50"
                        autocomplete="off"
                        aria-describedby="person-error"
                        :aria-invalid="personError ? 'true' : 'false'"
@@ -274,7 +276,11 @@ Vue.component('people', {
                 return;
             }
             if (name.length > MAX_NAME_LENGTH) {
-                this.personError = 'Use 80 characters or fewer.';
+                this.personError = 'Use 50 characters or fewer.';
+                return;
+            }
+            if (this.store.state.people.length >= MAX_PEOPLE) {
+                this.personError = 'This event can have up to 15 people.';
                 return;
             }
             if (this.store.state.people.includes(name)) {
@@ -339,7 +345,7 @@ Vue.component('expenses', {
                 <label class="field-label" for="expense-description">What for?</label>
                 <input id="expense-description" v-model="description" type="text" placeholder="Dinner, taxi, groceries" required
                        class="input"
-                       maxlength="200"
+                       maxlength="50"
                        :class="{ 'is-invalid': errors.description }"
                        aria-describedby="description-error"
                        :aria-invalid="errors.description ? 'true' : 'false'"
@@ -422,11 +428,15 @@ Vue.component('expenses', {
             this.errors = {
                 payer: this.payer ? '' : 'Choose who paid.',
                 amount: Number.isFinite(amount) && amount > 0 ? '' : 'Enter an amount greater than 0.',
-                description: !description ? 'Describe the expense.' : description.length > MAX_DESCRIPTION_LENGTH ? 'Use 200 characters or fewer.' : '',
+                description: !description ? 'Describe the expense.' : description.length > MAX_DESCRIPTION_LENGTH ? 'Use 50 characters or fewer.' : '',
                 sharers: this.sharers.length ? '' : 'Select at least one person.',
                 form: ''
             };
             if (this.errors.payer || this.errors.amount || this.errors.description || this.errors.sharers) {
+                return;
+            }
+            if (this.store.state.expenses.length >= MAX_EXPENSES) {
+                this.errors.form = 'This event can have up to 30 expenses.';
                 return;
             }
             const newExpense = {
@@ -578,7 +588,7 @@ new Vue({
                 return;
             }
             if (name.length > MAX_NAME_LENGTH) {
-                this.createError = 'Use 80 characters or fewer.';
+                this.createError = 'Use 50 characters or fewer.';
                 return;
             }
             try {

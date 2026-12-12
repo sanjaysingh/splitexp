@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#121417">
     <title>Split Expenses</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/styles.css">
     <script>
         (function () {
@@ -17,8 +21,13 @@
 <body>
     <header class="topbar">
         <div class="brand">
-            <h1><a class="brand-home" href="/">Split Expenses</a></h1>
-            <span>Share a short link. Settle up fast.</span>
+            <a class="brand-home" href="/">
+                <img class="brand-icon" src="/icon.svg" alt="" width="32" height="32">
+                <span class="brand-copy">
+                    <h1>Split Expenses</h1>
+                    <span>Share a short link. Settle up fast.</span>
+                </span>
+            </a>
         </div>
         <button id="theme-controls" type="button" class="btn btn-icon btn-ghost theme-toggle"
                 :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
@@ -46,7 +55,7 @@
                         <input v-model="newSplitName" class="input" required
                                :class="{ 'is-invalid': createError }"
                                placeholder="Miami Trip, Sean Farewell Dinner"
-                               maxlength="80"
+                               maxlength="50"
                                autocomplete="off"
                                aria-describedby="event-name-error"
                                :aria-invalid="createError ? 'true' : 'false'"

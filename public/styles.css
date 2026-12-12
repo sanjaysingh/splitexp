@@ -93,6 +93,26 @@ button {
 }
 
 .brand {
+  min-width: 0;
+}
+
+.brand-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+}
+
+.brand-copy {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -104,23 +124,18 @@ button {
   letter-spacing: -0.02em;
 }
 
-.brand-home {
-  color: inherit;
-  text-decoration: none;
-}
-
-.brand-home:hover,
-.brand-home:focus-visible {
+.brand-home:hover h1,
+.brand-home:focus-visible h1 {
   color: var(--accent);
 }
 
 .brand-home:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
-.brand span {
+.brand-copy span {
   color: var(--text-muted);
   font-size: 0.78rem;
 }
