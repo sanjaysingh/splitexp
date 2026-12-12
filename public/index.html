@@ -36,33 +36,33 @@
 
         <div v-else-if="!store.state.id" class="home-stack">
             <section class="card">
-                <h2>Create an expense</h2>
+                <h2>Create an event</h2>
                 <p class="lede">
-                    Give the expense a name, then share the short link. Each expense lasts up to 30 days and can store up to 2KB of data.
+                    Name the whole outing, like Miami Trip or Sean Farewell Dinner, then share the short link. Each event lasts up to 30 days and can store up to 2KB of data.
                 </p>
                 <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
                 <div class="field-block create-row">
                     <div class="row">
                         <input v-model="newSplitName" class="input" required
                                :class="{ 'is-invalid': createError }"
-                               placeholder="Expense name"
+                               placeholder="Miami Trip, Sean Farewell Dinner"
                                maxlength="80"
                                autocomplete="off"
-                               aria-describedby="expense-name-error"
+                               aria-describedby="event-name-error"
                                :aria-invalid="createError ? 'true' : 'false'"
                                @input="createError = ''"
                                @keyup.enter="createSplit">
-                        <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create expense" title="Create expense">
+                        <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create event" title="Create event">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
                         </button>
                     </div>
-                    <p v-if="createError" id="expense-name-error" class="field-error" role="alert">{{ createError }}</p>
+                    <p v-if="createError" id="event-name-error" class="field-error" role="alert">{{ createError }}</p>
                 </div>
             </section>
 
             <section class="card recent-card">
-                <h2>Your expenses</h2>
-                <p class="lede">Open an expense you created on this device.</p>
+                <h2>Your events</h2>
+                <p class="lede">Open an event you created on this device.</p>
                 <ul v-if="recentExpenses.length" class="recent-list">
                     <li v-for="item in recentExpenses" :key="item.id">
                         <a class="recent-link" :href="recentHref(item.id)">
@@ -74,7 +74,7 @@
                         </a>
                     </li>
                 </ul>
-                <p v-else class="empty">No expenses yet. Create one above and it will show up here.</p>
+                <p v-else class="empty">No events yet. Create one above and it will show up here.</p>
             </section>
         </div>
 
@@ -82,7 +82,7 @@
             <section class="card split-hero">
                 <div>
                     <h2>{{ store.state.name }}</h2>
-                    <p class="lede">Share this page URL to collaborate on the same split.</p>
+                    <p class="lede">Share this page URL to collaborate on the same event.</p>
                     <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
                     <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
                     <p v-if="copyError" class="form-error" role="alert">{{ copyError }}</p>

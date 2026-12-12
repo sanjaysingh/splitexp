@@ -1,23 +1,23 @@
 # Split Expenses
 
-A simple web app to split expenses between friends, roommates, or anyone really. Splits are stored on Cloudflare, and each group gets a shareable link. There are no accounts: anyone with the link can view and edit that split.
+A simple web app to split expenses between friends, roommates, or anyone really. Events are stored on Cloudflare, and each event gets a shareable link. There are no accounts: anyone with the link can view and edit that event.
 
 ## What it does
 
 - **Add people** to your group
 - **Track expenses** - who paid, how much, and who should split it
 - **Auto-calculate** who owes what to whom
-- **Share a link** so the same split is available from any device
+- **Share a link** so the same event is available from any device
 
 ## How to use it
 
-1. Open the site and create an expense. Give it an expense name. Expenses created on this device are listed at the bottom of the home page.
+1. Open the site and create an event. Give it a name like Miami Trip or Sean Farewell Dinner. Events created on this device are listed at the bottom of the home page.
 2. Add everyone to the "People" tab
 3. Record expenses in the "Expenses" tab
 4. Check the "Settlements" tab to see who needs to pay whom
-5. Copy the page URL to share or bookmark the split
+5. Copy the page URL to share or bookmark the event
 
-Each split link uses a short id, lasts up to 30 days, and can store up to 2KB of people and expense data. Expired splits are deleted automatically.
+Each event link uses a short id, lasts up to 30 days, and can store up to 2KB of people and expense data. Expired events are deleted automatically.
 
 ## Live site
 
