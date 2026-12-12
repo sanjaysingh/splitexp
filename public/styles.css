@@ -101,33 +101,8 @@ button {
   font-size: 0.78rem;
 }
 
-.theme-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+.theme-toggle {
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-elevated);
-}
-
-.theme-switch button {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.theme-switch button.is-active {
-  background: var(--accent);
-  color: #fff;
-}
-
-[data-theme="dark"] .theme-switch button.is-active {
-  color: #062e2a;
 }
 
 .card {
@@ -224,6 +199,16 @@ h3 {
 .btn-ghost {
   background: var(--bg-muted);
   color: var(--text);
+}
+
+.btn-ghost.is-copied {
+  background: #15803d;
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-ghost.is-copied {
+  background: #22c55e;
+  color: #052e16;
 }
 
 .btn-danger {

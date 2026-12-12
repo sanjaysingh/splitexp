@@ -442,7 +442,9 @@ new Vue({
     data: {
         tabs: ['People', 'Expenses', 'Settlements'],
         store,
-        newSplitName: ''
+        newSplitName: '',
+        copied: false,
+        copyTimer: null
     },
     computed: {
         currentTabComponent() {
@@ -473,7 +475,14 @@ new Vue({
         async copyShareLink() {
             try {
                 await navigator.clipboard.writeText(this.store.shareUrl());
-                toast.show('Share link copied.');
+                this.copied = true;
+                if (this.copyTimer) {
+                    clearTimeout(this.copyTimer);
+                }
+                this.copyTimer = setTimeout(() => {
+                    this.copied = false;
+                    this.copyTimer = null;
+                }, 2000);
             } catch (error) {
                 toast.show('Copy this page URL to share the split.');
             }
