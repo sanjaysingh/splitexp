@@ -175,6 +175,54 @@ describe('client store', () => {
         assert.deepEqual(recentExpenses.list().map(item => item.id), ['live1234']);
     });
 
+    it('exports the open event and imports a replacement', async () => {
+        store.applySplit({
+            id: 'abcd1234',
+            name: 'Miami Trip',
+            people: ['Ada'],
+            expenses: [],
+            createdAt: 10,
+            expiresAt: Date.now() + 60_000
+        });
+        assert.deepEqual(store.exportData(), {
+            name: 'Miami Trip',
+            people: ['Ada'],
+            expenses: []
+        });
+        assert.equal(store.exportFileName(), 'miami-trip.json');
+
+        const error = await store.importData({
+            name: 'Other name',
+            people: ['Ben', 'Cara'],
+            expenses: [{
+                id: 1,
+                payer: 'Ben',
+                amount: 12,
+                description: 'Lunch',
+                sharers: ['Ben', 'Cara']
+            }]
+        });
+        assert.equal(error, '');
+        assert.equal(store.state.name, 'Miami Trip');
+        assert.deepEqual(store.state.people, ['Ben', 'Cara']);
+        assert.equal(store.state.expenses[0].description, 'Lunch');
+        assert.equal(fetchCalls.at(-1).options.method, 'PUT');
+    });
+
+    it('rejects an invalid import and keeps the current event', async () => {
+        store.applySplit({
+            id: 'abcd1234',
+            name: 'Miami Trip',
+            people: ['Ada'],
+            expenses: [],
+            createdAt: 10,
+            expiresAt: Date.now() + 60_000
+        });
+        assert.equal(await store.importData({ people: ['Ada'] }), 'That file is not a valid event.');
+        assert.deepEqual(store.state.people, ['Ada']);
+        assert.equal(store.exportFileName.call({ state: { name: '***' } }), 'event.json');
+    });
+
     it('forgets the open event when a save finds it gone', async () => {
         store.applySplit({
             id: 'gone1234',

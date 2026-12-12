@@ -6,6 +6,7 @@ new Vue({
         newSplitName: '',
         createError: '',
         copyError: '',
+        importError: '',
         copied: false,
         copyTimer: null,
         recentExpenses: []
@@ -56,6 +57,47 @@ new Vue({
         async syncRecent() {
             await this.store.discardMissingRecent();
             this.refreshRecent();
+        },
+        exportEvent() {
+            this.importError = '';
+            const blob = new Blob([JSON.stringify(this.store.exportData(), null, 2)], {
+                type: 'application/json'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = this.store.exportFileName();
+            link.click();
+            URL.revokeObjectURL(url);
+        },
+        chooseImport() {
+            this.importError = '';
+            this.copyError = '';
+            this.$refs.importFile.click();
+        },
+        async importEvent(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            this.importError = '';
+            if (!file) {
+                return;
+            }
+            if (file.size > 8192) {
+                this.importError = 'That file is too large to import.';
+                return;
+            }
+            let parsed;
+            try {
+                parsed = JSON.parse(await file.text());
+            } catch (error) {
+                this.importError = 'That file is not valid JSON.';
+                return;
+            }
+            const replacing = this.store.state.people.length || this.store.state.expenses.length;
+            if (replacing && !window.confirm('Replace the people and expenses in this event?')) {
+                return;
+            }
+            this.importError = await this.store.importData(parsed);
         },
         async copyShareLink() {
             try {

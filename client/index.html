@@ -95,13 +95,23 @@
                     <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
                     <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
                     <p v-if="copyError" class="form-error" role="alert">{{ copyError }}</p>
+                    <p v-if="importError" class="form-error" role="alert">{{ importError }}</p>
                 </div>
-                <button @click="copyShareLink(); copyError = ''" class="btn btn-icon btn-ghost" :class="{ 'is-copied': copied }"
-                        :aria-label="copied ? 'Share link copied' : 'Copy share link'"
-                        :title="copied ? 'Copied' : 'Copy share link'">
-                    <svg v-if="copied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
-                    <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
-                </button>
+                <div class="hero-actions">
+                    <button @click="copyShareLink(); copyError = ''" class="btn btn-icon btn-ghost" :class="{ 'is-copied': copied }"
+                            :aria-label="copied ? 'Share link copied' : 'Copy share link'"
+                            :title="copied ? 'Copied' : 'Copy share link'">
+                        <svg v-if="copied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+                        <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+                    </button>
+                    <button @click="exportEvent" class="btn btn-icon btn-ghost" aria-label="Export event JSON" title="Export event JSON">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"></path><path d="M8 10l4 4 4-4"></path><path d="M5 19h14"></path></svg>
+                    </button>
+                    <button @click="chooseImport" class="btn btn-icon btn-ghost" aria-label="Import event JSON" title="Import event JSON">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4"></path><path d="M8 8l4-4 4 4"></path><path d="M5 19h14"></path></svg>
+                    </button>
+                    <input ref="importFile" class="file-input" type="file" accept="application/json,.json" @change="importEvent">
+                </div>
             </section>
 
             <nav class="tabs desktop-tabs" aria-label="Split sections">
