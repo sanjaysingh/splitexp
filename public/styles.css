@@ -103,6 +103,7 @@ button {
 
 .theme-switch {
   display: inline-flex;
+  gap: 2px;
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -110,7 +111,9 @@ button {
 }
 
 .theme-switch button {
-  min-width: 64px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
   min-height: 36px;
   border: 0;
   border-radius: 999px;
@@ -175,15 +178,34 @@ h3 {
   border-color: var(--accent);
 }
 
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 650;
+}
+
+.btn-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 12px;
 }
 
 .btn-primary {
@@ -205,21 +227,14 @@ h3 {
 }
 
 .btn-danger {
-  min-height: 40px;
-  padding: 0 12px;
   background: var(--danger-soft);
   color: var(--danger);
-}
-
-.btn-block {
-  width: 100%;
-  margin-top: 12px;
 }
 
 .row {
   display: flex;
   gap: 10px;
-  align-items: stretch;
+  align-items: center;
 }
 
 .row .input {
@@ -228,14 +243,17 @@ h3 {
 
 .row .btn {
   flex: 0 0 auto;
-  min-width: 88px;
+}
+
+.create-row {
+  margin-top: 12px;
 }
 
 .split-hero {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .split-hero h2 {
@@ -260,7 +278,11 @@ h3 {
 }
 
 .tabs button {
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -284,8 +306,8 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 0;
+  min-height: 48px;
+  padding: 8px 0;
   border-top: 1px solid var(--border);
 }
 
@@ -328,8 +350,12 @@ h3 {
 }
 
 .empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 12px;
-  padding: 14px;
+  padding: 12px 14px;
   border-radius: 14px;
   background: var(--bg-muted);
   color: var(--text-muted);
@@ -378,15 +404,9 @@ h3 {
   }
 
   .split-hero,
-  .row,
   .list li {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .split-hero .btn,
-  .list .btn-danger {
-    width: 100%;
+    flex-direction: row;
+    align-items: center;
   }
 
   .desktop-tabs {
@@ -411,11 +431,17 @@ h3 {
   }
 
   .mobile-tabs button {
-    min-height: 48px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
     border: 0;
     border-radius: 14px;
     background: transparent;
     color: var(--text-muted);
+    font-size: 0.72rem;
     font-weight: 700;
   }
 

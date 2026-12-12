@@ -214,15 +214,15 @@ Vue.component('people', {
                    placeholder="Enter person's name"
                    autocomplete="off"
                    @keyup.enter="addPerson">
-            <button @click="addPerson" class="btn btn-primary">
-                Add
+            <button @click="addPerson" class="btn btn-icon btn-primary" aria-label="Add person" title="Add person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
             </button>
         </div>
         <ul class="list" v-if="store.state.people.length">
             <li v-for="(person, index) in store.state.people" :key="person">
                 <span>{{ person }}</span>
-                <button @click="removePerson(index)" class="btn btn-danger">
-                    Remove
+                <button @click="removePerson(index)" class="btn btn-icon btn-danger" :aria-label="'Remove ' + person" :title="'Remove ' + person">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 12h6l1-12"></path></svg>
                 </button>
             </li>
         </ul>
@@ -259,7 +259,9 @@ Vue.component('expenses', {
         <p class="lede">Who paid, how much, and who shares it.</p>
         <div v-if="!store.state.people.length" class="empty">
             Add people first, then come back here.
-            <button class="btn btn-ghost btn-block" @click="goToPeople">Go to People</button>
+            <button class="btn btn-icon btn-ghost" @click="goToPeople" aria-label="Go to People" title="Go to People">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.2"></circle><path d="M16 19a4.2 4.2 0 0 1 5 0"></path></svg>
+            </button>
         </div>
         <div v-else>
             <div class="expense-grid">
@@ -275,8 +277,11 @@ Vue.component('expenses', {
                    @keyup.enter="addExpense">
             <div class="toolbar">
                 <h3>Split among</h3>
-                <button class="btn btn-ghost" @click="toggleSelectAll({ target: { checked: !selectAll } })">
-                    {{ selectAll ? 'Clear' : 'Everyone' }}
+                <button class="btn btn-icon btn-ghost" @click="toggleSelectAll({ target: { checked: !selectAll } })"
+                        :aria-label="selectAll ? 'Clear sharers' : 'Select everyone'"
+                        :title="selectAll ? 'Clear sharers' : 'Select everyone'">
+                    <svg v-if="selectAll" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg>
+                    <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.2"></circle><path d="M16 19a4.2 4.2 0 0 1 5 0"></path></svg>
                 </button>
             </div>
             <div class="chips">
@@ -288,9 +293,12 @@ Vue.component('expenses', {
                     {{ person }}
                 </button>
             </div>
-            <button @click="addExpense" class="btn btn-primary btn-block">
-                Add expense
-            </button>
+            <div class="toolbar">
+                <span class="muted">Add this expense</span>
+                <button @click="addExpense" class="btn btn-icon btn-primary" aria-label="Add expense" title="Add expense">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+            </div>
         </div>
         <ul class="list" v-if="store.state.expenses.length">
             <li v-for="(expense, index) in store.state.expenses" :key="expense.id">
@@ -298,8 +306,8 @@ Vue.component('expenses', {
                     <strong>{{ expense.description }} · {{ expense.amount }}</strong>
                     <span class="muted">{{ expense.payer }} paid · {{ expense.sharers.join(', ') }}</span>
                 </div>
-                <button @click="removeExpense(index)" class="btn btn-danger">
-                    Remove
+                <button @click="removeExpense(index)" class="btn btn-icon btn-danger" :aria-label="'Remove ' + expense.description" :title="'Remove ' + expense.description">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 12h6l1-12"></path></svg>
                 </button>
             </li>
         </ul>
