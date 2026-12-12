@@ -139,11 +139,55 @@ describe('client store', () => {
     });
 
     it('clears the event when the link has expired', async () => {
+        recentExpenses.remember({ id: 'expired1', name: 'Old trip', expiresAt: Date.now() + 60_000 });
         window.location.search = '?s=expired1';
         window.location.href = 'http://localhost:8787/?s=expired1';
         global.fetch = async () => ({ ok: false, status: 410, json: async () => ({}) });
         await store.loadState();
         assert.equal(store.state.id, null);
         assert.equal(store.state.notice, 'This event has expired.');
+        assert.deepEqual(recentExpenses.list(), []);
+    });
+
+    it('drops recent events the server no longer has', async () => {
+        recentExpenses.remember({ id: 'live1234', name: 'Live', expiresAt: Date.now() + 60_000 });
+        recentExpenses.remember({ id: 'gone1234', name: 'Gone', expiresAt: Date.now() + 60_000 });
+        recentExpenses.remember({ id: 'old12345', name: 'Expired', expiresAt: Date.now() + 60_000 });
+        global.fetch = async (url) => {
+            if (String(url).includes('live1234')) {
+                return { ok: true, status: 200, json: async () => ({}) };
+            }
+            if (String(url).includes('old12345')) {
+                return { ok: false, status: 410, json: async () => ({}) };
+            }
+            return { ok: false, status: 404, json: async () => ({}) };
+        };
+        await store.discardMissingRecent();
+        assert.deepEqual(recentExpenses.list().map(item => item.id), ['live1234']);
+    });
+
+    it('keeps a recent event when the server check fails', async () => {
+        recentExpenses.remember({ id: 'live1234', name: 'Live', expiresAt: Date.now() + 60_000 });
+        global.fetch = async () => {
+            throw new Error('offline');
+        };
+        await store.discardMissingRecent();
+        assert.deepEqual(recentExpenses.list().map(item => item.id), ['live1234']);
+    });
+
+    it('forgets the open event when a save finds it gone', async () => {
+        store.applySplit({
+            id: 'gone1234',
+            name: 'Gone',
+            people: ['Ada'],
+            expenses: [],
+            createdAt: 10,
+            expiresAt: Date.now() + 60_000
+        });
+        global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+        await store.saveState();
+        assert.equal(store.state.id, null);
+        assert.equal(store.state.notice, 'That event could not be found.');
+        assert.deepEqual(recentExpenses.list(), []);
     });
 });

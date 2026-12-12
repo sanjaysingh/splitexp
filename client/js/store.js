@@ -90,9 +90,12 @@ const store = {
                 this.state.notice = 'This event is at the 2KB data limit.';
                 return;
             }
-            if (response.status === 410) {
+            if (response.status === 410 || response.status === 404 || response.status === 400) {
+                recentExpenses.forget(this.state.id);
                 this.resetToCreate();
-                this.state.notice = 'This event has expired.';
+                this.state.notice = response.status === 410
+                    ? 'This event has expired.'
+                    : 'That event could not be found.';
                 return;
             }
             if (!response.ok) {
@@ -138,6 +141,23 @@ const store = {
         this.state.currentTab = 'People';
         this.state.notice = '';
         this.clearSplitFromUrl();
+    },
+    async discardMissingRecent() {
+        const items = recentExpenses.list();
+        const missing = [];
+        await Promise.all(items.map(async item => {
+            try {
+                const response = await fetch(`/api/splits/${encodeURIComponent(item.id)}`);
+                if (response.status === 400 || response.status === 404 || response.status === 410) {
+                    missing.push(item.id);
+                }
+            } catch (error) {
+                // Keep the saved link when the check does not finish.
+            }
+        }));
+        if (missing.length) {
+            recentExpenses.drop(missing);
+        }
     },
     async loadState() {
         this.state.loading = true;

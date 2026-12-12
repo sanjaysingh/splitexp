@@ -31,7 +31,11 @@ const recentExpenses = {
         this.write(next.slice(0, 20));
     },
     forget(id) {
-        this.write(this.read().filter(item => item.id !== id));
+        this.drop([id]);
+    },
+    drop(ids) {
+        const gone = new Set(ids);
+        this.write(this.read().filter(item => !gone.has(item.id)));
     },
     href(id) {
         return `/?s=${encodeURIComponent(id)}`;

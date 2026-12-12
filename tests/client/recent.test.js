@@ -31,7 +31,9 @@ describe('recent events', () => {
 
     it('forgets a missing event and builds a share path', () => {
         recent.remember({ id: 'aaaa1111', name: 'Miami Trip', expiresAt: Date.now() + 60_000 });
+        recent.remember({ id: 'bbbb2222', name: 'Dinner', expiresAt: Date.now() + 60_000 });
         recent.forget('aaaa1111');
+        recent.drop(['bbbb2222', 'missing1']);
         assert.deepEqual(recent.list(), []);
         assert.equal(recent.href('ab/c'), '/?s=ab%2Fc');
         assert.equal(recent.expiryLabel({}), 'Expires in 30 days');
