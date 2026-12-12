@@ -61,10 +61,19 @@ function createDb(rows = new Map()) {
     };
 }
 
-async function request(worker, method, path, body, env) {
-    const init = { method, headers: {} };
+async function request(worker, method, path, body, env, extraHeaders = {}) {
+    const init = {
+        method,
+        headers: {
+            origin: 'https://splitexp.test',
+            'sec-fetch-site': 'same-origin',
+            ...extraHeaders
+        }
+    };
     if (body !== undefined) {
-        init.headers['content-type'] = 'application/json';
+        if (!Object.prototype.hasOwnProperty.call(extraHeaders, 'content-type')) {
+            init.headers['content-type'] = 'application/json';
+        }
         init.body = typeof body === 'string' ? body : JSON.stringify(body);
         init.headers['content-length'] = String(Buffer.byteLength(init.body));
     }
@@ -165,6 +174,35 @@ describe('split API', () => {
         const response = await request(worker, 'GET', '/', undefined, env);
         assert.equal(response.status, 200);
         assert.equal(await response.text(), 'static');
+    });
+
+    it('rejects writes that do not come from this app', async () => {
+        const missingOrigin = await worker.fetch(new Request('https://splitexp.test/api/splits', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: 'Dinner' })
+        }), env);
+        assert.equal(missingOrigin.status, 403);
+
+        const foreignOrigin = await request(worker, 'POST', '/api/splits', { name: 'Dinner' }, env, {
+            origin: 'https://other.example'
+        });
+        assert.equal(foreignOrigin.status, 403);
+
+        const crossSite = await request(worker, 'POST', '/api/splits', { name: 'Dinner' }, env, {
+            'sec-fetch-site': 'cross-site'
+        });
+        assert.equal(crossSite.status, 403);
+
+        const wrongType = await request(worker, 'POST', '/api/splits', { name: 'Dinner' }, env, {
+            'content-type': 'text/plain'
+        });
+        assert.equal(wrongType.status, 415);
+
+        const foreignRead = await request(worker, 'GET', '/api/splits/missing1', undefined, env, {
+            origin: 'https://other.example'
+        });
+        assert.equal(foreignRead.status, 403);
     });
 
     it('deletes expired events on the scheduled trigger', async () => {
