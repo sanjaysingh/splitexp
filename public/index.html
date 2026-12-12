@@ -34,29 +34,48 @@
             Loading...
         </div>
 
-        <div v-else-if="!store.state.id" class="card">
-            <h2>Create an expense split</h2>
-            <p class="lede">
-                Name the group, then share the short link. Each split lasts up to 30 days and can store up to 2KB of data.
-            </p>
-            <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
-            <div class="field-block create-row">
-                <div class="row">
-                    <input v-model="newSplitName" class="input" required
-                           :class="{ 'is-invalid': createError }"
-                           placeholder="Split name"
-                           maxlength="80"
-                           autocomplete="off"
-                           aria-describedby="split-name-error"
-                           :aria-invalid="createError ? 'true' : 'false'"
-                           @input="createError = ''"
-                           @keyup.enter="createSplit">
-                    <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create expense split" title="Create expense split">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-                    </button>
+        <div v-else-if="!store.state.id" class="home-stack">
+            <section class="card">
+                <h2>Create an expense</h2>
+                <p class="lede">
+                    Give the expense a name, then share the short link. Each expense lasts up to 30 days and can store up to 2KB of data.
+                </p>
+                <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
+                <div class="field-block create-row">
+                    <div class="row">
+                        <input v-model="newSplitName" class="input" required
+                               :class="{ 'is-invalid': createError }"
+                               placeholder="Expense name"
+                               maxlength="80"
+                               autocomplete="off"
+                               aria-describedby="expense-name-error"
+                               :aria-invalid="createError ? 'true' : 'false'"
+                               @input="createError = ''"
+                               @keyup.enter="createSplit">
+                        <button @click="createSplit" class="btn btn-icon btn-primary" aria-label="Create expense" title="Create expense">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        </button>
+                    </div>
+                    <p v-if="createError" id="expense-name-error" class="field-error" role="alert">{{ createError }}</p>
                 </div>
-                <p v-if="createError" id="split-name-error" class="field-error" role="alert">{{ createError }}</p>
-            </div>
+            </section>
+
+            <section class="card recent-card">
+                <h2>Your expenses</h2>
+                <p class="lede">Open an expense you created on this device.</p>
+                <ul v-if="recentExpenses.length" class="recent-list">
+                    <li v-for="item in recentExpenses" :key="item.id">
+                        <a class="recent-link" :href="recentHref(item.id)">
+                            <span class="recent-copy">
+                                <strong>{{ item.name }}</strong>
+                                <span class="meta">{{ recentExpiry(item) }}</span>
+                            </span>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </a>
+                    </li>
+                </ul>
+                <p v-else class="empty">No expenses yet. Create one above and it will show up here.</p>
+            </section>
         </div>
 
         <div v-else>

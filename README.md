@@ -11,7 +11,7 @@ A simple web app to split expenses between friends, roommates, or anyone really.
 
 ## How to use it
 
-1. Open the site and click **Create expense split**. Give the split a name.
+1. Open the site and create an expense. Give it an expense name. Expenses created on this device are listed at the bottom of the home page.
 2. Add everyone to the "People" tab
 3. Record expenses in the "Expenses" tab
 4. Check the "Settlements" tab to see who needs to pay whom
