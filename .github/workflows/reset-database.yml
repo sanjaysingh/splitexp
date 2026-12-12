@@ -4,9 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type DELETE ALL EVENTS to delete every event
+        description: Delete every stored event
         required: true
-        type: string
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,13 +22,10 @@ jobs:
           echo "Run this workflow from main."
           exit 1
       - name: Require confirmation
-        env:
-          CONFIRM: ${{ inputs.confirm }}
+        if: ${{ inputs.confirm != true }}
         run: |
-          if [ "$CONFIRM" != "DELETE ALL EVENTS" ]; then
-            echo "Confirmation text did not match. No events were deleted."
-            exit 1
-          fi
+          echo "Check the confirmation box to delete every event. No events were deleted."
+          exit 1
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Node

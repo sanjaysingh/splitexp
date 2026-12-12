@@ -113,7 +113,7 @@ npm run deploy
 
 `npm run deploy` rebuilds `public/` and then deploys the Worker. Apply remote migrations before a manual deploy when the schema has changed.
 
-To delete every stored event, run the **Reset database** workflow from `main` in GitHub Actions and type `DELETE ALL EVENTS`. That workflow runs only when started by hand.
+To delete every stored event, run the **Reset database** workflow from `main` in GitHub Actions and check the confirmation box. That workflow runs only when started by hand. The SQL that clears the events table is already in the workflow.
 
 ## Tech stuff
 
