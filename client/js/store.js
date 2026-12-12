@@ -59,6 +59,49 @@ const store = {
     setCurrentTab(tab) {
         this.state.currentTab = tab;
     },
+    exportData() {
+        return {
+            name: this.state.name,
+            people: this.state.people.slice(),
+            expenses: this.state.expenses.map(expense => ({
+                id: expense.id,
+                payer: expense.payer,
+                amount: expense.amount,
+                description: expense.description,
+                sharers: expense.sharers.slice()
+            }))
+        };
+    },
+    exportFileName() {
+        const slug = String(this.state.name || 'event')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        return `${slug || 'event'}.json`;
+    },
+    async importData(raw) {
+        const split = SplitValidation.validateSplit(raw);
+        if (!split) {
+            return 'That file is not a valid event.';
+        }
+        if (split.tooLarge) {
+            return 'This event exceeds the 2KB data limit.';
+        }
+        const previousPeople = this.state.people;
+        const previousExpenses = this.state.expenses;
+        this.state.people = split.people;
+        this.state.expenses = split.expenses;
+        await this.saveState();
+        if (!this.state.id) {
+            return this.state.notice || 'Could not import this event.';
+        }
+        if (this.state.notice) {
+            this.state.people = previousPeople;
+            this.state.expenses = previousExpenses;
+            return this.state.notice;
+        }
+        return '';
+    },
     shareUrl() {
         const url = new URL(window.location.href);
         if (this.state.id) {
