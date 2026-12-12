@@ -45,7 +45,7 @@ flowchart LR
 Source is split by responsibility:
 
 - `client/` is the browser app: HTML, CSS, icons, and Vue scripts. The UI talks to `/api/splits` and keeps only theme and recent event links in `localStorage`.
-- `server/` is the Worker. `server/index.js` routes `/api/*` to the API, serves the generated site for other paths, and runs an hourly cleanup of expired events. API handlers, D1 access, and migrations live under `server/`.
+- `server/` is the Worker. `server/index.js` routes `/api/*` to the API, serves the generated site for other paths, and runs an hourly cleanup of expired events. API handlers, D1 access, and migrations live under `server/`. Writes require a same-origin browser request from this app. Other sites cannot call the write API from a browser.
 - `shared/` holds the rules both sides use: limits, request validation, and settlement math. The browser and the Worker import the same money and size rules.
 - `scripts/build.js` generates `public/`. It copies the client files and concatenates the shared modules into `public/js/shared.js`. `public/` is build output.
 - `tests/` covers shared logic, the Worker API, and client storage/state helpers.

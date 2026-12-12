@@ -5,6 +5,7 @@ const { validateName, validateSplit } = validation;
 import { getLiveSplit, insertSplit, updateSplit } from "../db/splits.js";
 import { json } from "../http.js";
 import { isSplitId } from "../ids.js";
+import { rejectForeignApiRequest } from "../security.js";
 
 async function readJson(request) {
   const length = Number(request.headers.get("content-length") || "0");
@@ -20,6 +21,11 @@ async function readJson(request) {
 }
 
 export async function handleApi(request, env, url) {
+  const rejected = rejectForeignApiRequest(request, url);
+  if (rejected) {
+    return rejected;
+  }
+
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
   if (path === "/api/splits" && request.method === "POST") {

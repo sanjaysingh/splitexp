@@ -1,6 +1,7 @@
 import { handleApi } from "./api/splits.js";
 import { deleteExpiredSplits } from "./db/splits.js";
 import { json } from "./http.js";
+import { withSecurityHeaders } from "./security.js";
 
 export default {
   async fetch(request, env) {
@@ -19,7 +20,7 @@ export default {
         return json({ error: "Internal server error" }, 500);
       }
     }
-    return env.ASSETS.fetch(request);
+    return withSecurityHeaders(await env.ASSETS.fetch(request));
   },
   async scheduled(_controller, env) {
     const deleted = await deleteExpiredSplits(env);
