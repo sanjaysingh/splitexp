@@ -53,6 +53,10 @@ new Vue({
         refreshRecent() {
             this.recentExpenses = recentExpenses.list();
         },
+        async syncRecent() {
+            await this.store.discardMissingRecent();
+            this.refreshRecent();
+        },
         async copyShareLink() {
             try {
                 await navigator.clipboard.writeText(this.store.shareUrl());
@@ -69,10 +73,15 @@ new Vue({
             }
         }
     },
+    watch: {
+        'store.state.id'(id) {
+            if (!id) {
+                this.refreshRecent();
+            }
+        }
+    },
     created() {
         this.refreshRecent();
-        this.store.loadState().then(() => {
-            this.refreshRecent();
-        });
+        this.store.loadState().then(() => this.syncRecent());
     }
 });
