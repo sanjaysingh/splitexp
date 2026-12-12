@@ -1,6 +1,51 @@
 const MAX_DATA_BYTES = 2048;
 const MAX_NAME_LENGTH = 80;
 const MAX_DESCRIPTION_LENGTH = 200;
+const RECENT_STORAGE_KEY = 'splitexp-recent';
+
+const recentExpenses = {
+    read() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(RECENT_STORAGE_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.filter(item => item && item.id && item.name) : [];
+        } catch (error) {
+            return [];
+        }
+    },
+    write(items) {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(items));
+    },
+    list() {
+        const now = Date.now();
+        const items = this.read().filter(item => !item.expiresAt || item.expiresAt > now);
+        this.write(items);
+        return items;
+    },
+    remember(split) {
+        if (!split || !split.id) {
+            return;
+        }
+        const next = [{
+            id: split.id,
+            name: split.name || 'Untitled',
+            createdAt: split.createdAt || Date.now(),
+            expiresAt: split.expiresAt || null
+        }].concat(this.read().filter(item => item.id !== split.id));
+        this.write(next.slice(0, 20));
+    },
+    forget(id) {
+        this.write(this.read().filter(item => item.id !== id));
+    },
+    href(id) {
+        return `/?s=${encodeURIComponent(id)}`;
+    },
+    expiryLabel(item) {
+        if (!item.expiresAt) {
+            return 'Expires in 30 days';
+        }
+        return `Expires ${new Date(item.expiresAt).toLocaleDateString()}`;
+    }
+};
 
 const store = {
     state: {
@@ -126,6 +171,7 @@ const store = {
         this.state.createdAt = split.createdAt || null;
         this.state.expiresAt = split.expiresAt || null;
         this.state.currentTab = 'People';
+        recentExpenses.remember(split);
         const url = new URL(window.location.href);
         url.searchParams.set('s', split.id);
         url.hash = '';
@@ -153,13 +199,15 @@ const store = {
             }
             const response = await fetch(`/api/splits/${encodeURIComponent(id)}`);
             if (response.status === 410) {
+                recentExpenses.forget(id);
                 this.resetToCreate();
-                this.state.notice = 'This split has expired.';
+                this.state.notice = 'This expense has expired.';
                 return;
             }
             if (response.status === 404 || response.status === 400) {
+                recentExpenses.forget(id);
                 this.resetToCreate();
-                this.state.notice = 'That split could not be found.';
+                this.state.notice = 'That expense could not be found.';
                 return;
             }
             if (!response.ok) {
@@ -252,17 +300,22 @@ Vue.component('expenses', {
     template: `
     <div>
         <h2>Expenses</h2>
-        <p class="lede">Who paid, how much, and who shares it.</p>
+        <p class="lede">Add a new expense above, then review the list below.</p>
         <div v-if="!store.state.people.length" class="empty">
             Add people first, then come back here.
             <button class="btn btn-icon btn-ghost" @click="goToPeople" aria-label="Go to People" title="Go to People">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.2"></circle><path d="M16 19a4.2 4.2 0 0 1 5 0"></path></svg>
             </button>
         </div>
-        <div v-else>
+        <section v-else class="add-panel" aria-labelledby="add-expense-heading">
+            <div class="section-head">
+                <h3 id="add-expense-heading">Add expense</h3>
+                <p class="muted">Who paid, how much, and who shares it.</p>
+            </div>
             <div class="expense-grid">
                 <div class="field-block">
-                    <select v-model="payer" required class="select"
+                    <label class="field-label" for="expense-payer">Paid by</label>
+                    <select id="expense-payer" v-model="payer" required class="select"
                             :class="{ 'is-invalid': errors.payer }"
                             aria-describedby="payer-error"
                             :aria-invalid="errors.payer ? 'true' : 'false'"
@@ -273,7 +326,8 @@ Vue.component('expenses', {
                     <p v-if="errors.payer" id="payer-error" class="field-error" role="alert">{{ errors.payer }}</p>
                 </div>
                 <div class="field-block">
-                    <input v-model="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount" required
+                    <label class="field-label" for="expense-amount">Amount</label>
+                    <input id="expense-amount" v-model="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required
                            class="input"
                            :class="{ 'is-invalid': errors.amount }"
                            aria-describedby="amount-error"
@@ -283,7 +337,8 @@ Vue.component('expenses', {
                 </div>
             </div>
             <div class="field-block">
-                <input v-model="description" type="text" placeholder="What for?" required
+                <label class="field-label" for="expense-description">What for?</label>
+                <input id="expense-description" v-model="description" type="text" placeholder="Dinner, taxi, groceries" required
                        class="input"
                        maxlength="200"
                        :class="{ 'is-invalid': errors.description }"
@@ -312,25 +367,32 @@ Vue.component('expenses', {
                 </button>
             </div>
             <p v-if="errors.sharers" id="sharers-error" class="field-error" role="alert">{{ errors.sharers }}</p>
-            <div class="toolbar">
-                <span class="muted">Add this expense</span>
+            <div class="toolbar add-actions">
+                <span class="muted">Save this expense to the list</span>
                 <button @click="addExpense" class="btn btn-icon btn-primary" aria-label="Add expense" title="Add expense">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
                 </button>
             </div>
             <p v-if="errors.form" class="field-error" role="alert">{{ errors.form }}</p>
-        </div>
-        <ul class="list" v-if="store.state.expenses.length">
-            <li v-for="(expense, index) in store.state.expenses" :key="expense.id">
-                <div class="expense-copy">
-                    <strong>{{ expense.description }} · {{ expense.amount }}</strong>
-                    <span class="muted">{{ expense.payer }} paid · {{ expense.sharers.join(', ') }}</span>
-                </div>
-                <button @click="removeExpense(index)" class="btn btn-icon btn-danger" :aria-label="'Remove ' + expense.description" :title="'Remove ' + expense.description">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 12h6l1-12"></path></svg>
-                </button>
-            </li>
-        </ul>
+        </section>
+        <section class="list-panel" aria-labelledby="expense-list-heading">
+            <div class="section-head">
+                <h3 id="expense-list-heading">Recorded expenses</h3>
+                <span class="meta">{{ store.state.expenses.length }} {{ store.state.expenses.length === 1 ? 'item' : 'items' }}</span>
+            </div>
+            <ul class="list" v-if="store.state.expenses.length">
+                <li v-for="(expense, index) in store.state.expenses" :key="expense.id">
+                    <div class="expense-copy">
+                        <strong>{{ expense.description }} · {{ expense.amount }}</strong>
+                        <span class="muted">{{ expense.payer }} paid · {{ expense.sharers.join(', ') }}</span>
+                    </div>
+                    <button @click="removeExpense(index)" class="btn btn-icon btn-danger" :aria-label="'Remove ' + expense.description" :title="'Remove ' + expense.description">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 12h6l1-12"></path></svg>
+                    </button>
+                </li>
+            </ul>
+            <p v-else class="empty">No expenses recorded yet.</p>
+        </section>
     </div>
     `,
     data() {
@@ -493,7 +555,8 @@ new Vue({
         createError: '',
         copyError: '',
         copied: false,
-        copyTimer: null
+        copyTimer: null,
+        recentExpenses: []
     },
     computed: {
         currentTabComponent() {
@@ -512,7 +575,7 @@ new Vue({
             this.createError = '';
             this.store.state.notice = '';
             if (!name) {
-                this.createError = 'Enter a split name.';
+                this.createError = 'Enter an expense name.';
                 return;
             }
             if (name.length > MAX_NAME_LENGTH) {
@@ -521,11 +584,22 @@ new Vue({
             }
             try {
                 const split = await this.store.createSplit(name);
+                recentExpenses.remember(split);
+                this.recentExpenses = recentExpenses.list();
                 this.store.applySplit(split);
                 this.newSplitName = '';
             } catch (error) {
                 this.createError = 'Could not create this split.';
             }
+        },
+        recentHref(id) {
+            return recentExpenses.href(id);
+        },
+        recentExpiry(item) {
+            return recentExpenses.expiryLabel(item);
+        },
+        refreshRecent() {
+            this.recentExpenses = recentExpenses.list();
         },
         async copyShareLink() {
             try {
@@ -544,6 +618,9 @@ new Vue({
         }
     },
     created() {
-        this.store.loadState();
+        this.refreshRecent();
+        this.store.loadState().then(() => {
+            this.refreshRecent();
+        });
     }
 });
