@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS splits (
+  id TEXT PRIMARY KEY,
+  people TEXT NOT NULL,
+  expenses TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
