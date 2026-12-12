@@ -27,18 +27,19 @@ Each event link uses an 8-character id, lasts up to 30 days, and can store up to
 
 The app is one repository and one Cloudflare Worker. The Worker serves the website and the API from the same origin. Event data lives in D1.
 
-```text
-Browser
-  Vue UI + local recent-event list
-        |
-        |  GET/POST/PUT /api/splits
-        v
-Cloudflare Worker
-  static assets from public/
-  /api/* handled first
-        |
-        v
-D1 database
+```mermaid
+flowchart LR
+  Browser["Browser<br/>Vue UI and recent events"]
+  Worker["Cloudflare Worker"]
+  Assets["Generated public assets"]
+  API["/api/splits"]
+  D1[("D1 database")]
+
+  Browser -->|load page| Worker
+  Worker --> Assets
+  Browser -->|GET POST PUT| API
+  Worker -->|/api/* first| API
+  API --> D1
 ```
 
 Source is split by responsibility:
@@ -51,10 +52,27 @@ Source is split by responsibility:
 
 Request flow:
 
-1. Creating an event posts a name to `POST /api/splits`. The Worker returns a short id and a 30-day expiry.
-2. The page URL becomes `/?s=<id>`. Opening that link loads the event with `GET /api/splits/:id`.
-3. Adding or removing people and expenses saves the whole event with `PUT /api/splits/:id`. The Worker validates the payload against the shared limits before writing D1.
-4. Settlements are calculated in the browser from the people and expenses already loaded for that event.
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant Worker
+  participant D1
+
+  Browser->>Worker: POST /api/splits with event name
+  Worker->>D1: Create event with short id and 30-day expiry
+  Worker-->>Browser: Event id
+  Note over Browser: URL becomes /?s=id
+
+  Browser->>Worker: GET /api/splits/:id
+  Worker->>D1: Read live event
+  Worker-->>Browser: People and expenses
+
+  Browser->>Worker: PUT /api/splits/:id
+  Worker->>Worker: Validate shared limits
+  Worker->>D1: Save people and expenses
+
+  Note over Browser: Settlements are calculated in the browser
+```
 
 ## Local development
 
