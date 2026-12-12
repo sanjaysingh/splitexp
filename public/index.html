@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#f4f1ea">
+    <meta name="theme-color" content="#121417">
     <title>Split Expenses</title>
     <link rel="stylesheet" href="/styles.css">
     <script>
         (function () {
             var stored = localStorage.getItem('splitexp-theme');
-            var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            var theme = stored === 'light' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
@@ -20,14 +20,13 @@
             <h1>Split Expenses</h1>
             <span>Share a short link. Settle up fast.</span>
         </div>
-        <div id="theme-controls" class="theme-switch" role="group" aria-label="Theme">
-            <button type="button" class="btn-icon" data-theme-value="light" aria-label="Light theme" title="Light theme">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-            </button>
-            <button type="button" class="btn-icon" data-theme-value="dark" aria-label="Dark theme" title="Dark theme">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A7.5 7.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path></svg>
-            </button>
-        </div>
+        <button id="theme-controls" type="button" class="btn btn-icon btn-ghost theme-toggle"
+                :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+                :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+                >
+            <svg v-if="theme === 'dark'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A7.5 7.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path></svg>
+        </button>
     </header>
 
     <div id="app" class="app-shell">
@@ -59,8 +58,11 @@
                     <p class="lede">Share this page URL to collaborate on the same split.</p>
                     <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
                 </div>
-                <button @click="copyShareLink" class="btn btn-icon btn-ghost" aria-label="Copy share link" title="Copy share link">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+                <button @click="copyShareLink" class="btn btn-icon btn-ghost" :class="{ 'is-copied': copied }"
+                        :aria-label="copied ? 'Share link copied' : 'Copy share link'"
+                        :title="copied ? 'Copied' : 'Copy share link'">
+                    <svg v-if="copied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+                    <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
                 </button>
             </section>
 
@@ -110,7 +112,7 @@
         window.themeControls = new Vue({
             el: '#theme-controls',
             data: {
-                theme: document.documentElement.getAttribute('data-theme') || 'light'
+                theme: document.documentElement.getAttribute('data-theme') || 'dark'
             },
             methods: {
                 setTheme(theme) {
@@ -121,17 +123,15 @@
                     if (meta) {
                         meta.setAttribute('content', theme === 'dark' ? '#121417' : '#f4f1ea');
                     }
-                    this.$el.querySelectorAll('button').forEach((button) => {
-                        button.classList.toggle('is-active', button.getAttribute('data-theme-value') === theme);
-                    });
+                },
+                toggleTheme() {
+                    this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
                 }
             },
             mounted() {
                 this.setTheme(this.theme);
-                this.$el.querySelectorAll('button').forEach((button) => {
-                    button.addEventListener('click', () => {
-                        this.setTheme(button.getAttribute('data-theme-value'));
-                    });
+                this.$el.addEventListener('click', () => {
+                    this.toggleTheme();
                 });
             }
         });
