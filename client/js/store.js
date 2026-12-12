@@ -1,0 +1,180 @@
+const store = {
+    state: {
+        id: null,
+        name: '',
+        people: [],
+        expenses: [],
+        createdAt: null,
+        expiresAt: null,
+        currentTab: 'People',
+        loading: true,
+        notice: ''
+    },
+    payloadBytes(people, expenses) {
+        return SplitValidation.utf8Bytes(JSON.stringify({ people, expenses }));
+    },
+    dataSizeLabel() {
+        return `${this.payloadBytes(this.state.people, this.state.expenses)} / ${SplitLimits.MAX_DATA_BYTES} bytes`;
+    },
+    expiryLabel() {
+        if (!this.state.expiresAt) {
+            return 'in 30 days';
+        }
+        return new Date(this.state.expiresAt).toLocaleDateString();
+    },
+    wouldExceedLimit(people, expenses) {
+        return this.payloadBytes(people, expenses) > SplitLimits.MAX_DATA_BYTES;
+    },
+    addPerson(name) {
+        const people = this.state.people.concat(name);
+        if (this.wouldExceedLimit(people, this.state.expenses)) {
+            return 'This event is at the 2KB data limit.';
+        }
+        this.state.people.push(name);
+        this.saveState();
+        return '';
+    },
+    removePerson(index) {
+        const person = this.state.people[index];
+        this.state.expenses = this.state.expenses.filter(exp => exp.payer !== person && !exp.sharers.includes(person));
+        this.state.people.splice(index, 1);
+        this.saveState();
+    },
+    addExpense(expense) {
+        const expenses = this.state.expenses.concat(expense);
+        if (this.wouldExceedLimit(this.state.people, expenses)) {
+            return 'This event is at the 2KB data limit.';
+        }
+        this.state.expenses.push(expense);
+        this.saveState();
+        return '';
+    },
+    removeExpense(index) {
+        this.state.expenses.splice(index, 1);
+        this.saveState();
+    },
+    getCurrentTab() {
+        return this.state.currentTab;
+    },
+    setCurrentTab(tab) {
+        this.state.currentTab = tab;
+    },
+    shareUrl() {
+        const url = new URL(window.location.href);
+        if (this.state.id) {
+            url.searchParams.set('s', this.state.id);
+        }
+        url.hash = '';
+        return url.toString();
+    },
+    clearSplitFromUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('s');
+        url.hash = '';
+        history.replaceState(null, '', url);
+    },
+    async saveState() {
+        if (!this.state.id) {
+            return;
+        }
+        try {
+            const response = await fetch(`/api/splits/${encodeURIComponent(this.state.id)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    people: this.state.people,
+                    expenses: this.state.expenses
+                })
+            });
+            if (response.status === 413) {
+                this.state.notice = 'This event is at the 2KB data limit.';
+                return;
+            }
+            if (response.status === 410) {
+                this.resetToCreate();
+                this.state.notice = 'This event has expired.';
+                return;
+            }
+            if (!response.ok) {
+                throw new Error('Save failed');
+            }
+            this.state.notice = '';
+        } catch (error) {
+            this.state.notice = 'Could not save this event.';
+        }
+    },
+    async createSplit(name) {
+        const response = await fetch('/api/splits', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        if (!response.ok) {
+            throw new Error('Create failed');
+        }
+        return response.json();
+    },
+    applySplit(split) {
+        this.state.id = split.id;
+        this.state.name = split.name || 'Untitled';
+        this.state.people = Array.isArray(split.people) ? split.people : [];
+        this.state.expenses = Array.isArray(split.expenses) ? split.expenses : [];
+        this.state.createdAt = split.createdAt || null;
+        this.state.expiresAt = split.expiresAt || null;
+        this.state.currentTab = 'People';
+        recentExpenses.remember(split);
+        const url = new URL(window.location.href);
+        url.searchParams.set('s', split.id);
+        url.hash = '';
+        history.replaceState(null, '', url);
+    },
+    resetToCreate() {
+        this.state.id = null;
+        this.state.name = '';
+        this.state.people = [];
+        this.state.expenses = [];
+        this.state.createdAt = null;
+        this.state.expiresAt = null;
+        this.state.currentTab = 'People';
+        this.state.notice = '';
+        this.clearSplitFromUrl();
+    },
+    async loadState() {
+        this.state.loading = true;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('s');
+            if (!id) {
+                this.resetToCreate();
+                return;
+            }
+            const response = await fetch(`/api/splits/${encodeURIComponent(id)}`);
+            if (response.status === 410) {
+                recentExpenses.forget(id);
+                this.resetToCreate();
+                this.state.notice = 'This event has expired.';
+                return;
+            }
+            if (response.status === 404 || response.status === 400) {
+                recentExpenses.forget(id);
+                this.resetToCreate();
+                this.state.notice = 'That event could not be found.';
+                return;
+            }
+            if (!response.ok) {
+                throw new Error('Load failed');
+            }
+            this.applySplit(await response.json());
+            this.state.notice = '';
+        } catch (error) {
+            this.resetToCreate();
+            this.state.notice = 'Could not load this event.';
+        } finally {
+            this.state.loading = false;
+        }
+    }
+};
+
+if (typeof module === 'object' && module.exports) {
+    module.exports = store;
+}

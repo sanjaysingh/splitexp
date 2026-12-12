@@ -27,11 +27,23 @@ Each event link uses a short id, lasts up to 30 days, and can store up to 2KB of
 
 ```bash
 npm install
+npm run build
 npm run db:migrate:local
 npm run dev
 ```
 
-Then open the URL printed by Wrangler.
+`npm run dev` rebuilds `public/` first, then starts Wrangler. Open the URL printed by Wrangler.
+
+Source lives in `client/`, `server/`, and `shared/`. `public/` is generated at build time and is not committed.
+
+## Tests
+
+```bash
+npm test
+npm run test:coverage
+```
+
+Pull requests must pass the tests and 100% coverage of the settlement logic before they can merge.
 
 ## Deploy
 
@@ -49,7 +61,7 @@ npm run db:migrate:remote
 npm run deploy
 ```
 
-The Worker serves the static UI and `/api/splits` from the same origin, with split data stored in D1.
+The Worker serves the generated UI and `/api/splits` from the same origin, with split data stored in D1. Migrations live in `server/migrations`.
 
 ## Tech stuff
 

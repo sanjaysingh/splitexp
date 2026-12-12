@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "splitexp",
-  "main": "src/index.js",
+  "main": "server/index.js",
   "compatibility_date": "2026-12-11",
   "account_id": "762ce683f0c51592bb1480f5fd3e7b7e",
   "routes": [
@@ -20,7 +20,7 @@
       "binding": "DB",
       "database_name": "splitexp",
       "database_id": "0cffc0c5-4e26-443a-b18a-9a8c9c829a4c",
-      "migrations_dir": "migrations"
+      "migrations_dir": "server/migrations"
     }
   ],
   "triggers": {
