@@ -29,7 +29,7 @@
                 </span>
             </a>
         </div>
-        <button id="theme-controls" type="button" class="btn btn-icon btn-ghost theme-toggle"
+        <button id="theme-controls" v-cloak type="button" class="btn btn-icon btn-ghost theme-toggle"
                 :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
                 :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
                 >
@@ -38,7 +38,7 @@
         </button>
     </header>
 
-    <div id="app" class="app-shell">
+    <div id="app" v-cloak class="app-shell">
         <div v-if="store.state.loading" class="card muted">
             Loading...
         </div>
