@@ -98,6 +98,7 @@ describe('client store', () => {
         store.applySplit(created);
         assert.equal(store.state.name, 'Miami Trip');
         assert.match(store.shareUrl(), /s=abcd1234/);
+        assert.match(store.shareUrl(), /tab=people/);
         assert.equal(recentExpenses.list()[0].id, 'abcd1234');
 
         store.resetToCreate();
@@ -116,6 +117,35 @@ describe('client store', () => {
         }), '');
         await store.saveState();
         assert.equal(fetchCalls.at(-1).options.method, 'PUT');
+    });
+
+    it('keeps the selected tab in the share URL and restores it on load', async () => {
+        store.applySplit({
+            id: 'abcd1234',
+            name: 'Miami Trip',
+            people: ['Ada'],
+            expenses: [],
+            createdAt: 10,
+            expiresAt: Date.now() + 60_000
+        });
+        store.setCurrentTab('Settlements');
+        assert.equal(store.getCurrentTab(), 'Settlements');
+        assert.match(window.location.search, /tab=settlements/);
+        assert.match(store.shareUrl(), /tab=settlements/);
+
+        store.resetToCreate();
+        assert.equal(window.location.search.includes('tab='), false);
+        window.location.search = '?s=abcd1234&tab=expenses';
+        window.location.href = 'http://localhost:8787/?s=abcd1234&tab=expenses';
+        await store.loadState();
+        assert.equal(store.getCurrentTab(), 'Expenses');
+
+        store.resetToCreate();
+        window.location.search = '?s=abcd1234&tab=unknown';
+        window.location.href = 'http://localhost:8787/?s=abcd1234&tab=unknown';
+        await store.loadState();
+        assert.equal(store.getCurrentTab(), 'People');
+        assert.match(window.location.search, /tab=people/);
     });
 
     it('refuses an expense that would exceed the data limit', () => {

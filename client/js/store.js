@@ -57,7 +57,32 @@ const store = {
         return this.state.currentTab;
     },
     setCurrentTab(tab) {
-        this.state.currentTab = tab;
+        this.state.currentTab = this.normalizeTab(tab);
+        if (this.state.id) {
+            this.writeEventUrl();
+        }
+    },
+    normalizeTab(tab) {
+        const wanted = String(tab || '').toLowerCase();
+        if (wanted === 'expenses') {
+            return 'Expenses';
+        }
+        if (wanted === 'settlements') {
+            return 'Settlements';
+        }
+        return 'People';
+    },
+    tabFromUrl() {
+        return this.normalizeTab(new URLSearchParams(window.location.search).get('tab'));
+    },
+    writeEventUrl() {
+        const url = new URL(window.location.href);
+        if (this.state.id) {
+            url.searchParams.set('s', this.state.id);
+            url.searchParams.set('tab', this.state.currentTab.toLowerCase());
+        }
+        url.hash = '';
+        history.replaceState(null, '', url);
     },
     exportData() {
         return {
@@ -106,6 +131,7 @@ const store = {
         const url = new URL(window.location.href);
         if (this.state.id) {
             url.searchParams.set('s', this.state.id);
+            url.searchParams.set('tab', this.state.currentTab.toLowerCase());
         }
         url.hash = '';
         return url.toString();
@@ -113,6 +139,7 @@ const store = {
     clearSplitFromUrl() {
         const url = new URL(window.location.href);
         url.searchParams.delete('s');
+        url.searchParams.delete('tab');
         url.hash = '';
         history.replaceState(null, '', url);
     },
@@ -160,19 +187,16 @@ const store = {
         }
         return response.json();
     },
-    applySplit(split) {
+    applySplit(split, tab) {
         this.state.id = split.id;
         this.state.name = split.name || 'Untitled';
         this.state.people = Array.isArray(split.people) ? split.people : [];
         this.state.expenses = Array.isArray(split.expenses) ? split.expenses : [];
         this.state.createdAt = split.createdAt || null;
         this.state.expiresAt = split.expiresAt || null;
-        this.state.currentTab = 'People';
+        this.state.currentTab = this.normalizeTab(tab);
         recentExpenses.remember(split);
-        const url = new URL(window.location.href);
-        url.searchParams.set('s', split.id);
-        url.hash = '';
-        history.replaceState(null, '', url);
+        this.writeEventUrl();
     },
     resetToCreate() {
         this.state.id = null;
@@ -227,7 +251,7 @@ const store = {
             if (!response.ok) {
                 throw new Error('Load failed');
             }
-            this.applySplit(await response.json());
+            this.applySplit(await response.json(), this.tabFromUrl());
             this.state.notice = '';
         } catch (error) {
             this.resetToCreate();
