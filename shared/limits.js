@@ -11,6 +11,6 @@
         MAX_NAME_LENGTH: 50,
         MAX_DESCRIPTION_LENGTH: 50,
         MAX_DATA_BYTES: 2048,
-        TTL_MS: 30 * 24 * 60 * 60 * 1000
+        TTL_MS: 90 * 24 * 60 * 60 * 1000
     };
 });

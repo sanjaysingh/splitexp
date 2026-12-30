@@ -18,7 +18,7 @@ const store = {
     },
     expiryLabel() {
         if (!this.state.expiresAt) {
-            return 'in 30 days';
+            return 'in 3 months';
         }
         return new Date(this.state.expiresAt).toLocaleDateString();
     },
@@ -212,16 +212,22 @@ const store = {
     async discardMissingRecent() {
         const items = recentExpenses.list();
         const missing = [];
+        const live = [];
         await Promise.all(items.map(async item => {
             try {
                 const response = await fetch(`/api/splits/${encodeURIComponent(item.id)}`);
                 if (response.status === 400 || response.status === 404 || response.status === 410) {
                     missing.push(item.id);
+                    return;
+                }
+                if (response.ok) {
+                    live.push(await response.json());
                 }
             } catch (error) {
                 // Keep the saved link when the check does not finish.
             }
         }));
+        live.forEach(split => recentExpenses.refresh(split));
         if (missing.length) {
             recentExpenses.drop(missing);
         }

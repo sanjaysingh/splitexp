@@ -12,7 +12,7 @@ describe('limits', () => {
         assert.equal(limits.MAX_NAME_LENGTH, 50);
         assert.equal(limits.MAX_DESCRIPTION_LENGTH, 50);
         assert.equal(limits.MAX_DATA_BYTES, 2048);
-        assert.equal(limits.TTL_MS, 30 * 24 * 60 * 60 * 1000);
+        assert.equal(limits.TTL_MS, 90 * 24 * 60 * 60 * 1000);
     });
 
     it('exposes the same limits to the browser', () => {

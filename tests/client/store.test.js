@@ -185,7 +185,7 @@ describe('client store', () => {
         recentExpenses.remember({ id: 'old12345', name: 'Expired', expiresAt: Date.now() + 60_000 });
         global.fetch = async (url) => {
             if (String(url).includes('live1234')) {
-                return { ok: true, status: 200, json: async () => ({}) };
+                return { ok: true, status: 200, json: async () => ({ id: 'live1234', name: 'Live', expiresAt: Date.now() + 120_000 }) };
             }
             if (String(url).includes('old12345')) {
                 return { ok: false, status: 410, json: async () => ({}) };

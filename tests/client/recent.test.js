@@ -35,8 +35,12 @@ describe('recent events', () => {
         recent.forget('aaaa1111');
         recent.drop(['bbbb2222', 'missing1']);
         assert.deepEqual(recent.list(), []);
+        recent.remember({ id: 'cccc3333', name: 'Cabin', createdAt: 3, expiresAt: Date.now() + 60_000 });
+        recent.refresh({ id: 'cccc3333', name: 'Cabin weekend', createdAt: 3, expiresAt: Date.now() + 120_000 });
+        recent.refresh({});
+        assert.equal(recent.list()[0].name, 'Cabin weekend');
         assert.equal(recent.href('ab/c'), '/?s=ab%2Fc');
-        assert.equal(recent.expiryLabel({}), 'Expires in 30 days');
+        assert.equal(recent.expiryLabel({}), 'Expires in 3 months');
         assert.match(recent.expiryLabel({ expiresAt: Date.UTC(2026, 0, 2) }), /Expires /);
     });
 

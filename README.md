@@ -17,7 +17,7 @@ A simple web app to split expenses between friends, roommates, or anyone really.
 4. Check the "Settlements" tab to see who needs to pay whom
 5. Copy the page URL to share or bookmark the event
 
-Each event link uses an 8-character id, lasts up to 30 days, and can store up to 2KB of people and expense data. An event can have up to 15 people and 30 expenses. Names and expense descriptions are limited to 50 characters. Expired events are deleted automatically.
+Each event link uses an 8-character id, lasts up to 3 months, and can store up to 2KB of people and expense data. An event can have up to 15 people and 30 expenses. Names and expense descriptions are limited to 50 characters. Expired events are deleted automatically.
 
 ## Live site
 
@@ -59,7 +59,7 @@ sequenceDiagram
   participant D1
 
   Browser->>Worker: POST /api/splits with event name
-  Worker->>D1: Create event with short id and 30-day expiry
+  Worker->>D1: Create event with short id and 3-month expiry
   Worker-->>Browser: Event id
   Note over Browser: URL becomes /?s=id
 
