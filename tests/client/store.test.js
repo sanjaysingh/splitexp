@@ -220,6 +220,11 @@ describe('client store', () => {
             expenses: []
         });
         assert.equal(store.exportFileName(), 'miami-trip.json');
+        assert.deepEqual(JSON.parse(store.exportJsonText()), {
+            name: 'Miami Trip',
+            people: ['Ada'],
+            expenses: []
+        });
 
         const error = await store.importData({
             name: 'Other name',

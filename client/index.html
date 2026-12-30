@@ -95,6 +95,7 @@
                     <p class="meta">Expires {{ store.expiryLabel() }} · {{ store.dataSizeLabel() }}</p>
                     <p v-if="store.state.notice" class="form-error" role="alert">{{ store.state.notice }}</p>
                     <p v-if="copyError" class="form-error" role="alert">{{ copyError }}</p>
+                    <p v-if="jsonCopyError" class="form-error" role="alert">{{ jsonCopyError }}</p>
                     <p v-if="importError" class="form-error" role="alert">{{ importError }}</p>
                 </div>
                 <div class="hero-actions">
@@ -103,6 +104,12 @@
                             :title="copied ? 'Copied' : 'Copy share link'">
                         <svg v-if="copied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
                         <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+                    </button>
+                    <button @click="copyEventJson" class="btn btn-icon btn-ghost" :class="{ 'is-copied': jsonCopied }"
+                            :aria-label="jsonCopied ? 'Event JSON copied' : 'Copy event JSON'"
+                            :title="jsonCopied ? 'Copied' : 'Copy event JSON'">
+                        <svg v-if="jsonCopied" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+                        <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="2" rx="0.5"></rect><rect x="8" y="5" width="8" height="15" rx="1.5"></rect><path d="M10.2 10.5c-.65.55-.85 1.05-.85 1.65s.2 1.1.85 1.65"></path><path d="M13.8 10.5c.65.55.85 1.05.85 1.65s-.2 1.1-.85 1.65"></path></svg>
                     </button>
                     <button @click="exportEvent" class="btn btn-icon btn-ghost" aria-label="Export event JSON" title="Export event JSON">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"></path><path d="M8 10l4 4 4-4"></path><path d="M5 19h14"></path></svg>
