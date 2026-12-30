@@ -76,7 +76,7 @@ describe('split database helpers', () => {
         assert.match(created.id, /^[A-Za-z0-9]{8}$/);
         assert.equal(created.name, 'Miami Trip');
         assert.deepEqual(created.people, []);
-        assert.ok(created.expiresAt > created.createdAt);
+        assert.equal(created.expiresAt - created.createdAt, 90 * 24 * 60 * 60 * 1000);
 
         const live = await helpers.getLiveSplit({ DB: db }, created.id);
         assert.equal(live.status, 'ok');

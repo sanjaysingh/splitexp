@@ -467,6 +467,53 @@ h3 {
   gap: 2px;
 }
 
+.add-panel-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.add-panel-toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.add-panel-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.add-panel-toggle-copy .muted {
+  margin: 4px 0 0;
+}
+
+.add-panel-chevron {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+
+.add-panel:not(.is-collapsed) .add-panel-chevron {
+  transform: rotate(180deg);
+}
+
+.add-panel.is-collapsed {
+  padding-bottom: 14px;
+}
+
+#add-expense-form {
+  margin-top: 12px;
+}
+
 .section-head h3 {
   font-size: 1rem;
 }

@@ -30,6 +30,22 @@ const recentExpenses = {
         }].concat(this.read().filter(item => item.id !== split.id));
         this.write(next.slice(0, 20));
     },
+    refresh(split) {
+        if (!split || !split.id) {
+            return;
+        }
+        this.write(this.read().map(item => {
+            if (item.id !== split.id) {
+                return item;
+            }
+            return {
+                id: item.id,
+                name: split.name || item.name,
+                createdAt: split.createdAt || item.createdAt,
+                expiresAt: split.expiresAt || item.expiresAt || null
+            };
+        }));
+    },
     forget(id) {
         this.drop([id]);
     },
@@ -42,7 +58,7 @@ const recentExpenses = {
     },
     expiryLabel(item) {
         if (!item.expiresAt) {
-            return 'Expires in 30 days';
+            return 'Expires in 3 months';
         }
         return `Expires ${new Date(item.expiresAt).toLocaleDateString()}`;
     }
