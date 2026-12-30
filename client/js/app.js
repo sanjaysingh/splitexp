@@ -6,9 +6,12 @@ new Vue({
         newSplitName: '',
         createError: '',
         copyError: '',
+        jsonCopyError: '',
         importError: '',
         copied: false,
+        jsonCopied: false,
         copyTimer: null,
+        jsonCopyTimer: null,
         recentExpenses: []
     },
     computed: {
@@ -60,7 +63,7 @@ new Vue({
         },
         exportEvent() {
             this.importError = '';
-            const blob = new Blob([JSON.stringify(this.store.exportData(), null, 2)], {
+            const blob = new Blob([this.store.exportJsonText()], {
                 type: 'application/json'
             });
             const url = URL.createObjectURL(blob);
@@ -73,6 +76,7 @@ new Vue({
         chooseImport() {
             this.importError = '';
             this.copyError = '';
+            this.jsonCopyError = '';
             this.$refs.importFile.click();
         },
         async importEvent(event) {
@@ -112,6 +116,22 @@ new Vue({
                 }, 2000);
             } catch (error) {
                 this.copyError = 'Copy this page URL to share the event.';
+            }
+        },
+        async copyEventJson() {
+            this.jsonCopyError = '';
+            try {
+                await navigator.clipboard.writeText(this.store.exportJsonText());
+                this.jsonCopied = true;
+                if (this.jsonCopyTimer) {
+                    clearTimeout(this.jsonCopyTimer);
+                }
+                this.jsonCopyTimer = setTimeout(() => {
+                    this.jsonCopied = false;
+                    this.jsonCopyTimer = null;
+                }, 2000);
+            } catch (error) {
+                this.jsonCopyError = 'Could not copy event JSON to the clipboard.';
             }
         }
     },

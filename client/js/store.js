@@ -104,6 +104,9 @@ const store = {
             .replace(/^-+|-+$/g, '');
         return `${slug || 'event'}.json`;
     },
+    exportJsonText() {
+        return JSON.stringify(this.exportData(), null, 2);
+    },
     async importData(raw) {
         const split = SplitValidation.validateSplit(raw);
         if (!split) {

@@ -92,7 +92,7 @@ Vue.component('expenses', {
                 <li v-for="(expense, index) in store.state.expenses" :key="expense.id">
                     <div class="expense-copy">
                         <strong>{{ expense.description }} · {{ expense.amount }}</strong>
-                        <span class="muted">{{ expense.payer }} paid · {{ expense.sharers.join(', ') }}</span>
+                        <span class="muted">{{ expenseShareLabel(expense) }}</span>
                     </div>
                     <button @click="removeExpense(index)" class="btn btn-icon btn-danger" :aria-label="'Remove ' + expense.description" :title="'Remove ' + expense.description">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 12h6l1-12"></path></svg>
@@ -207,6 +207,26 @@ Vue.component('expenses', {
         },
         toggleAddPanel() {
             this.addPanelOpen = !this.addPanelOpen;
+        },
+        expenseShareLabel(expense) {
+            const people = this.store.state.people;
+            const sharerSet = new Set(expense.sharers);
+            const sharers = people.filter(name => sharerSet.has(name));
+            const payer = expense.payer;
+            if (people.length && sharers.length === people.length) {
+                return `${payer} paid for all`;
+            }
+            if (!sharers.length) {
+                return `${payer} paid`;
+            }
+            if (sharers.length === 1) {
+                return `${payer} paid for ${sharers[0]}`;
+            }
+            if (sharers.length === 2) {
+                return `${payer} paid for ${sharers[0]} and ${sharers[1]}`;
+            }
+            const tail = sharers[sharers.length - 1];
+            return `${payer} paid for ${sharers.slice(0, -1).join(', ')} and ${tail}`;
         }
     }
 });
